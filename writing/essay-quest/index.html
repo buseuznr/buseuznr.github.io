@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Essay Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a bright adventure game for a class of language learners — playful, but every instruction stays short and plain
+   IDEA: a quest map: five levels on a dotted trail, a boss level at the end, stars and points for every win
+   PICTURE: big coloured level nodes on the trail; on the teacher screen, a live race of team bars
+   COLOUR and TYPE: deep lagoon teal ground with soft waves, white game cards with chunky shadows, sun-yellow accent, coral for mistakes, mint for success; four highlighter colours = four sentence roles; Baloo 2 titles, Lexend text
+   LAYOUT: one column (max 880px), score bar on top, cards stacked; teacher screen two columns on wide screens */
+:root{color-scheme:light;--ground:#0d7480;--ground2:#0a5f69;--sun:#ffd23f;--sunD:#c99a00;--coral:#ff6b6b;--coralD:#c94848;--ink:#16263a;--muted:#5b6678;--paper:#fff;--line:#e2e6ec;
+ --ts:#ffc94d;--sup:#8fd0ff;--exp:#d4b8ff;--ex:#a6eb7f;--ok:#178a46;--okbg:#e1f8e9;--bad:#d93848;--badbg:#ffe4e7;--warn:#9a5b00;--cream:#fff6d5;
+ --l1:#ffd23f;--l2:#ff6b6b;--l3:#5ec2ff;--l4:#7bd65a;--l5:#ff9f1c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;background:#0a5f69}
+body{margin:0;min-height:100vh;color:var(--ink);font:16.5px/1.6 Lexend,system-ui,sans-serif;overflow-x:clip;
+ background:radial-gradient(circle at 15% 10%,rgba(255,255,255,.10) 0 120px,transparent 121px),radial-gradient(circle at 90% 30%,rgba(255,255,255,.07) 0 180px,transparent 181px),radial-gradient(circle at 30% 85%,rgba(0,0,0,.10) 0 220px,transparent 221px),linear-gradient(180deg,var(--ground),var(--ground2));background-attachment:fixed}
+h1,h2,h3,h4{font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(1.6rem,4.5vw,2.1rem)}
+h3{font-size:1.35rem}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+p{margin:.4rem 0}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px 4rem}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;padding:1rem 0 .4rem}
+.logo{display:flex;align-items:center;gap:.5rem;font:800 1.45rem/1 'Baloo 2',sans-serif;border:0;background:none;padding:0;min-height:44px;color:#fff}
+.logo svg{width:40px;height:40px}
+.bar{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .8rem;background:#fff;color:var(--ink);border-radius:16px;padding:.4rem .9rem;font-weight:600;font-size:.92rem;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.bar .pts{font:800 1.45rem/1 'Baloo 2',sans-serif;color:var(--ink);background:var(--sun);border-radius:10px;padding:.15rem .6rem}
+.bar .ico{width:30px;height:30px}
+.dot{display:inline-flex;align-items:center;gap:.3rem;font-size:.85rem}
+.dot::before{content:'';width:.65rem;height:.65rem;border-radius:50%;background:#f0a63a}
+.dot.on::before{background:#22c55e}
+.sheet{background:var(--paper);border-radius:20px;padding:clamp(1rem,3vw,1.6rem);box-shadow:0 6px 0 rgba(0,0,0,.18);margin-top:1rem;position:relative}
+.hero{padding:1.4rem 0 .6rem;color:#fff;text-align:center}
+.hero h1{font-size:clamp(3rem,11vw,5.2rem);letter-spacing:-.01em;text-shadow:0 5px 0 rgba(0,0,0,.2)}
+.hero h1 span{color:var(--sun)}
+.hero p{max-width:38rem;font-size:1.08rem;margin:.6rem auto 0}
+.trail{display:block;width:min(560px,100%);height:auto;margin:1rem auto 0}
+.steps3{list-style:none;padding:0;margin:1.2rem 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:.6rem;text-align:left}
+.steps3 li{background:rgba(255,255,255,.14);border-radius:14px;padding:.55rem .8rem;font-weight:600;display:flex;gap:.6rem;align-items:center;color:#fff}
+.steps3 b{flex:none;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;font-family:'Baloo 2';font-size:1.2rem}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:1rem;margin-top:.4rem;align-items:start}
+.who{display:inline-block;font-weight:700;font-size:.82rem;background:var(--ink);color:#fff;border-radius:999px;padding:.1rem .75rem;margin-bottom:.5rem}
+.btn{border:0;border-radius:14px;background:var(--coral);color:#fff;font-weight:700;padding:.65rem 1.25rem;min-height:50px;box-shadow:0 4px 0 var(--coralD);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--coralD)}
+.btn.alt{background:var(--sun);color:var(--ink);box-shadow:0 4px 0 var(--sunD)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.link{border:0;background:none;text-decoration:underline;font-weight:600;color:var(--muted);min-height:44px;padding:0 .3rem}
+.hero .link,.qhead .link,.row>.link.light{color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:1rem}
+label.f{display:grid;gap:.25rem;font-weight:600;font-size:.95rem;margin:.6rem 0}
+label.f input{border:2px solid var(--line);border-radius:12px;padding:.6rem .8rem;font-size:1.05rem;background:#fff;width:100%}
+label.f input:focus{outline:none;border-color:var(--ground)}
+#jcode{text-transform:uppercase;letter-spacing:.25em;font:800 1.5rem 'Baloo 2',sans-serif}
+.icons{border:0;padding:0;margin:.4rem 0}
+.icons legend{font-weight:600;font-size:.95rem;padding:0;margin-bottom:.3rem}
+.icons div{display:flex;flex-wrap:wrap;gap:.35rem}
+.icons label{position:relative}
+.icons input{position:absolute;opacity:0;width:1px;height:1px}
+.icons span{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:#fff;cursor:pointer}
+.icons span svg{width:26px;height:26px}
+.icons input:checked+span{border-color:var(--ink);background:var(--cream);box-shadow:0 0 0 3px var(--sun)}
+.icons input:focus-visible+span{outline:3px solid var(--ground);outline-offset:2px}
+.ico{display:inline-grid;place-items:center;border-radius:50%;background:#fff;flex:none}
+.err{color:var(--bad);font-weight:700;min-height:1.4rem;margin:0}
+.small{font-size:.92rem;color:var(--muted)}
+.how{background:var(--cream);border-radius:14px;padding:.5rem .9rem;margin:0 0 1rem}
+.how summary{font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:center}
+.how ol{margin:.2rem 0 .4rem;padding-left:1.3rem}
+.how li{margin:.15rem 0}
+.how .pts{font-weight:700;color:var(--coralD);margin:.2rem 0 .3rem}
+/* quest map */
+.qhead{color:#fff;padding:1rem 0 .2rem}
+.qhead .me{display:flex;align-items:center;gap:.7rem}
+.qhead .me .ico{width:54px;height:54px;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.qhead h1{font-size:clamp(2rem,7vw,3rem);text-shadow:0 4px 0 rgba(0,0,0,.18)}
+.xp{margin-top:.8rem;display:grid;gap:.3rem}
+.xpbar{height:18px;border-radius:999px;background:rgba(0,0,0,.22);overflow:hidden}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sun),#ffe98a);border-radius:999px;transition:width .6s}
+.xp span{font-weight:700}
+.msg[hidden]{display:none}
+.msg{margin:.7rem 0 0;background:var(--sun);color:var(--ink);font-weight:700;border-radius:12px;padding:.45rem .8rem;display:inline-block}
+.quest{list-style:none;margin:1rem 0 0;padding:0;display:grid;gap:1.1rem;position:relative}
+.quest::before{content:'';position:absolute;left:37px;top:30px;bottom:30px;border-left:6px dotted rgba(255,255,255,.55)}
+.lvlb{width:100%;border:0;background:none;padding:0;text-align:left;display:grid;grid-template-columns:80px minmax(0,1fr);gap:.8rem;align-items:center;position:relative}
+.node{width:80px;height:80px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.25),inset 0 -6px 0 rgba(0,0,0,.12);position:relative;transition:transform .15s}
+.node svg{width:36px;height:36px}
+.node .n{position:absolute;top:-6px;left:-6px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font:800 .95rem/28px 'Baloo 2';text-align:center}
+.node .ok{position:absolute;bottom:-6px;right:-6px;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#fff;font-weight:800;display:grid;place-items:center;border:3px solid #fff;font-size:.85rem}
+.lvlb:hover .node{transform:scale(1.06) rotate(-4deg)}
+.lcard{background:#fff;border-radius:18px;padding:.8rem 1rem;box-shadow:0 6px 0 rgba(0,0,0,.18);display:grid;gap:.2rem}
+.lcard .lno{font-weight:700;font-size:.82rem;color:var(--muted);text-transform:none}
+.lcard .boss{background:var(--ink);color:var(--sun);border-radius:999px;padding:0 .55rem;margin-left:.3rem}
+.lcard h3{font-size:1.45rem}
+.lcard .wd{font-size:.95rem}
+.lcard .meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem;margin-top:.35rem}
+.stars{font-size:1.35rem;letter-spacing:.08em;line-height:1}
+.stars i{font-style:normal;color:#d6dbe2}
+.stars i.on{color:#ffb703;text-shadow:0 1px 0 #c98900}
+.lcard .prog{font-weight:600;font-size:.88rem;color:var(--muted)}
+.lcard .go{font-weight:700;color:#fff;background:var(--coral);border-radius:999px;padding:.2rem .9rem;font-size:.92rem;box-shadow:0 3px 0 var(--coralD)}
+.lvl.boss .node{width:92px;height:92px;margin-left:-6px}
+.lvl.locked .node{filter:grayscale(1);opacity:.75}
+.lvl.locked .lcard{opacity:.8}
+.lvl.locked .go{background:var(--muted);box-shadow:none}
+.lock{display:inline-flex;align-items:center;gap:.3rem}
+@media(max-width:480px){.lvlb{grid-template-columns:64px minmax(0,1fr);gap:.6rem}.node{width:64px;height:64px}.node svg{width:28px;height:28px}.lvl.boss .node{width:72px;height:72px;margin-left:-4px}.quest::before{left:29px}}
+/* level header */
+.sh{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin-top:.6rem;color:#fff}
+.sh h2{font-size:clamp(1.7rem,5vw,2.3rem);text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.back{border:0;background:#fff;color:var(--ink);border-radius:999px;font-weight:700;padding:.25rem 1rem;min-height:44px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.items{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin-top:.6rem;color:#fff}
+.items .lab{font-weight:700;font-size:.9rem;margin-right:.2rem}
+.it{width:2.7rem;height:2.7rem;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:var(--ink);font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.it.on{background:var(--sun)}
+.it.done{background:#c8f2d6;color:var(--ok)}
+.it.done.on{background:var(--ok);color:#fff}
+.ctx{border-left:5px solid var(--ground);background:#f1f9fa;border-radius:0 12px 12px 0;padding:.45rem .8rem;margin:.2rem 0 1rem}
+.ctx .q{font-weight:700}
+.ctx div{font-size:.95rem}
+.ctx b{color:var(--ground2)}
+.task{font-weight:700;margin:.2rem 0 .7rem}
+/* role colours */
+.r-ts{background:var(--ts)}.r-sup{background:var(--sup)}.r-exp{background:var(--exp)}.r-ex{background:var(--ex)}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0 0}
+.legend span{font-size:.82rem;font-weight:700;border-radius:6px;padding:.05rem .5rem}
+/* order level */
+.strips{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}
+.strip{border:2px solid var(--line);border-radius:14px;padding:.6rem .7rem;background:#fff}
+.strip.moved{animation:nudge .35s}
+@keyframes nudge{40%{transform:scale(1.02);box-shadow:0 6px 16px -8px rgba(0,0,0,.4)}}
+.stop{display:flex;gap:.6rem;align-items:flex-start}
+.num{flex:none;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.9rem}
+.stop p{margin:0;flex:1;font-size:1.02rem}
+.mv{display:flex;flex-direction:column;gap:.25rem;flex:none}
+.mv button{width:46px;height:38px;border-radius:10px;border:0;background:var(--sun);font-weight:800;line-height:1;box-shadow:0 3px 0 var(--sunD)}
+.mv button:disabled{opacity:.25}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.5rem;padding-left:2.5rem;align-items:center}
+.chips .lab{font-size:.85rem;font-weight:700;color:var(--muted);margin-right:.1rem}
+@media(max-width:480px){.chips{padding-left:0}}
+.chip{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:.2rem .8rem;font-weight:700;font-size:.88rem;min-height:40px}
+.chip.on{box-shadow:inset 0 0 0 2px var(--ink)}
+.chip.on.r-ts{background:var(--ts)}.chip.on.r-sup{background:var(--sup)}.chip.on.r-exp{background:var(--exp)}.chip.on.r-ex{background:var(--ex)}
+.chip:not(.on){background:#fff}
+.mark{display:flex;flex-wrap:wrap;gap:.3rem .8rem;margin-top:.45rem;padding-left:2.5rem;font-weight:700;font-size:.95rem}
+@media(max-width:480px){.mark{padding-left:0}}
+.mark .y{color:var(--ok)}.mark .n{color:var(--bad)}
+.strip.okk{border-color:var(--ok);background:var(--okbg)}
+.strip.nok{border-color:var(--bad)}
+.para{font-size:1.06rem;line-height:1.95;margin:.4rem 0 0}
+.para span{border-radius:5px;padding:.1rem .15rem;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.score{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem 1rem;margin-top:1rem}
+.score b{font:800 2.2rem/1 'Baloo 2',sans-serif;color:var(--ink);background:var(--sun);border-radius:14px;padding:.2rem .7rem;box-shadow:0 4px 0 var(--sunD)}
+.nav{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.6rem;margin-top:1.1rem;align-items:center}
+/* doctor level */
+.dlist{display:grid;gap:.5rem}
+.ds{width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:14px;padding:.55rem .7rem;display:flex;gap:.6rem;align-items:flex-start;font-size:1.02rem}
+.ds.sel{border-color:var(--ink);box-shadow:0 0 0 3px rgba(22,38,58,.12)}
+.ds.marked{border-color:var(--coral);background:#fff5f5}
+.ds .tx{flex:1}
+.tag{display:inline-block;margin-top:.3rem;font-weight:700;font-size:.88rem;color:#fff;background:var(--coral);border-radius:999px;padding:0 .65rem}
+.dpanel{border:2px dashed var(--coral);border-radius:14px;padding:.6rem .7rem;margin:-.2rem 0 .2rem;background:#fff9f9}
+.dpanel p{margin:0 0 .3rem;font-weight:700;font-size:.95rem}
+.sym{border:2px solid var(--coral);background:#fff;color:var(--coralD);border-radius:999px;padding:.2rem .75rem;font-weight:700;font-size:.9rem;min-height:40px}
+.sym.on{background:var(--coral);color:#fff}
+.ds.right{border-color:var(--ok);background:var(--okbg)}
+.ds.wrong{border-color:var(--bad);background:var(--badbg)}
+.verdict{display:block;margin-top:.3rem;font-weight:700;font-size:.92rem}
+.verdict.y{color:var(--ok)}.verdict.n{color:var(--bad)}
+.treat{border-top:2px dashed var(--line);margin-top:1rem;padding-top:.8rem}
+.treat h3{margin-bottom:.4rem}
+.sick{margin:.2rem 0 .5rem;color:var(--muted)}
+.sick s{text-decoration-color:var(--bad);text-decoration-thickness:2px}
+.opts{display:grid;gap:.45rem}
+.opt{border:2px solid var(--ink);background:#fff;border-radius:14px;padding:.6rem .8rem;text-align:left;font-size:1rem;min-height:48px}
+.opt:hover{background:#f6fafb}
+.opt.y{border-color:var(--ok);background:var(--okbg)}
+.opt.n{border-color:var(--bad);background:var(--badbg)}
+.healed{background:var(--ex);border-radius:5px}
+/* strong or weak */
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.7rem}
+.cand{border:2px solid var(--ink);background:#fff;border-radius:16px;padding:.8rem .9rem;text-align:left;font-size:1.05rem;min-height:90px;display:grid;gap:.3rem;align-content:start;box-shadow:0 4px 0 var(--ink)}
+.cand .ab{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--sun);font:800 1.15rem 'Baloo 2'}
+.cand.y{border-color:var(--ok);background:var(--okbg);box-shadow:0 4px 0 var(--ok)}
+.cand.n{border-color:var(--bad);background:var(--badbg);box-shadow:0 4px 0 var(--bad)}
+.why{margin-top:1rem}
+.why h3{margin-bottom:.4rem}
+/* writing */
+.plist{display:grid;gap:.7rem}
+.pcard{border:2px solid var(--line);background:#fff;border-radius:16px;padding:.8rem .9rem;text-align:left;display:grid;gap:.2rem;box-shadow:0 3px 0 var(--line)}
+.pcard:hover{border-color:var(--ground)}
+.pcard b{font-size:1.05rem}
+.pcard span{font-size:.92rem;color:var(--muted)}
+.pcard em{font-weight:700;font-size:.9rem;color:var(--ok);font-style:normal}
+.pcard .th{display:inline-block;justify-self:start;font-size:.78rem;font-weight:700;background:var(--ground);color:#fff;border-radius:999px;padding:0 .65rem}
+.wsteps{list-style:none;padding:0;margin:.6rem 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.3rem}
+.stp{width:100%;border:2px solid var(--ink);background:#fff;border-radius:12px;padding:.3rem .1rem;font-weight:700;font-size:.78rem;min-height:48px;display:grid;justify-items:center;line-height:1.1}
+.stp i{font-style:normal;font-size:1rem}
+.stp.on{background:var(--ink);color:#fff}
+.stp.has{box-shadow:inset 0 -6px 0 var(--c)}
+@media(max-width:520px){.stp span{display:none}}
+textarea{width:100%;min-height:7.5rem;border:2px solid var(--line);border-radius:14px;padding:.7rem .8rem;font-size:1.06rem;line-height:1.55;background:#fff;resize:vertical}
+textarea:focus{outline:none;border-color:var(--ground)}
+#etext{min-height:24rem;line-height:1.7}
+.starts{display:flex;flex-wrap:wrap;gap:.35rem;margin:.3rem 0 .6rem;align-items:center}
+.starts .lab{font-size:.85rem;font-weight:700;color:var(--muted)}
+.starts button{border:2px dashed var(--ground);background:#fff;color:var(--ground2);border-radius:999px;padding:.15rem .75rem;font-weight:700;font-size:.88rem;min-height:40px}
+.hints{list-style:none;padding:0;margin:.6rem 0 0;display:grid;gap:.2rem;font-size:.95rem}
+.hints li::before{content:'○ ';font-weight:700}
+.hints li{color:var(--warn)}
+.hints li.y::before{content:'✓ '}
+.hints li.y{color:var(--ok)}
+.idea{font-size:.95rem;background:var(--cream);border-radius:12px;padding:.4rem .7rem;margin:.3rem 0}
+.sent{font-weight:700;color:var(--ok)}
+.estats{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0;align-items:center}
+.stat{border-radius:12px;padding:.3rem .8rem;background:#eef1f4;font-weight:700}
+.stat.y{background:var(--okbg);color:var(--ok)}
+.stat.w{background:#fff1d6;color:var(--warn)}
+.timer{font:800 1.3rem 'Baloo 2',sans-serif}
+.timer.low{color:var(--bad)}
+.checks{display:grid;gap:.3rem;margin:.5rem 0}
+.checks label{display:flex;gap:.6rem;align-items:flex-start;font-size:.98rem;min-height:36px}
+.checks input{width:22px;height:22px;flex:none;margin-top:.15rem;accent-color:var(--ok)}
+.notes{display:grid;gap:.5rem;margin:.8rem 0}
+.nd{border:2px solid var(--line);border-radius:14px;background:#fff}
+.nd>summary{font-weight:700;padding:.45rem .8rem;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.nd[open]>summary{border-bottom:2px dashed var(--line)}
+.nd .in{padding:.5rem .9rem .7rem}
+.nd .in>.nd{margin:.4rem 0}
+.nd ol{margin:.2rem 0;padding-left:1.3rem}
+.pattern{background:var(--cream);border-radius:10px;padding:.3rem .6rem;font-size:.95rem;margin:.4rem 0 .2rem}
+.lgroup{margin:.5rem 0}
+.lgroup b{font-size:.95rem}
+.lgroup .u{font-size:.85rem;color:var(--muted)}
+.lgroup .starts{margin:.2rem 0}
+.lused{display:flex;flex-wrap:wrap;gap:.3rem;margin:.6rem 0 0;font-size:.85rem;align-items:center}
+.lused b{margin-right:.2rem}
+.lused span{border-radius:999px;padding:.05rem .6rem;background:#eef1f4;color:var(--muted);font-weight:700}
+.lused span.y{background:var(--okbg);color:var(--ok)}
+.fbk,.tfbk{border:2px solid var(--ink);border-radius:16px;padding:.8rem 1rem;margin-top:1rem;background:#fff}
+.tfbk{border-color:var(--coral);background:#fff8f8}
+.fbcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.4rem 1rem}
+.fbk h4,.tfbk h4{margin:.5rem 0 .25rem;font-size:1.08rem}
+ul.good,ul.work{list-style:none;padding:0;margin:0;display:grid;gap:.3rem}
+ul.good li::before{content:'✓ ';color:var(--ok);font-weight:800}
+ul.work li::before{content:'→ ';color:var(--bad);font-weight:800}
+.stale{color:var(--warn);font-weight:700}
+.tnote{background:var(--cream);border-radius:10px;padding:.5rem .7rem;margin:.5rem 0 0}
+/* teacher */
+.hgrid{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:1.2rem;align-items:start}
+@media(max-width:760px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.stepno{display:inline-grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--sun);color:var(--ink);font:800 1rem 'Baloo 2',sans-serif;margin-right:.4rem;vertical-align:.1em}
+.h3w{color:#fff;margin-top:1.2rem}
+.code{font:800 clamp(3rem,10vw,4.8rem)/1 'Baloo 2',sans-serif;letter-spacing:.1em;color:var(--coral);text-align:center;margin:.4rem 0}
+.qr{width:min(200px,60vw);margin:.6rem auto;border:3px solid var(--ink);border-radius:12px;padding:4px;background:#fff}
+.qr svg{display:block;width:100%;height:auto}
+.jurl{font-size:.75rem;color:var(--muted);overflow-wrap:anywhere;text-align:center;margin:0}
+.qrbtn{border:0;background:none;padding:0;display:block;margin:0 auto;cursor:zoom-in}
+.sitef{text-align:left;margin-top:.6rem}
+.bigqr{position:fixed;inset:0;z-index:20;background:linear-gradient(180deg,var(--ground),var(--ground2));display:grid;place-items:center;padding:1.5rem;overflow:auto}
+.bigqr .in{display:grid;justify-items:center;gap:.6rem;text-align:center;background:#fff;border-radius:20px;padding:clamp(1rem,3vw,2rem);box-shadow:0 8px 0 rgba(0,0,0,.2)}
+.bigqr .qr{width:min(62vh,78vw);margin:0}
+.bigqr .code{font-size:clamp(3rem,9vh,6rem);margin:0}
+.bigqr .jurl{font-size:clamp(.9rem,2vh,1.2rem)}
+.toggles{display:grid;gap:.4rem;margin:.5rem 0}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:.6rem;border:2px solid var(--line);background:#fff;border-radius:14px;padding:.35rem .5rem .35rem .8rem;font-weight:700;min-height:50px;text-align:left}
+.tg .st{flex:none;border-radius:999px;padding:.1rem .75rem;font-size:.85rem;background:#e9ecf0;color:var(--muted)}
+.tg.on{border-color:var(--ok)}
+.tg.on .st{background:var(--ok);color:#fff}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0 .5rem}
+.tab{border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:.35rem 1.05rem;font-weight:700;min-height:44px}
+.tab.on{background:#fff;color:var(--ink);box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.tab em{font-style:normal;background:var(--coral);color:#fff;border-radius:999px;padding:0 .45rem;margin-left:.3rem;font-size:.8rem}
+.board{display:grid;gap:.55rem}
+.br{display:grid;grid-template-columns:2.6rem 2.6rem minmax(0,1fr) auto;gap:.6rem;align-items:center;background:#fff;border-radius:16px;padding:.55rem .8rem;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.br .rk{width:2.4rem;height:2.4rem;border-radius:50%;display:grid;place-items:center;font:800 1.25rem 'Baloo 2',sans-serif;background:#eef1f4}
+.br.top1 .rk{background:#ffd23f}.br.top2 .rk{background:#d9dee5}.br.top3 .rk{background:#f2b58a}
+.br .ico{width:2.6rem;height:2.6rem;background:#f4f6f8}
+.br .ico svg{width:26px;height:26px}
+.br .nm{font-weight:700;font-size:1.1rem;line-height:1.2}
+.track{height:12px;border-radius:999px;background:#eef1f4;overflow:hidden;margin:.3rem 0 .2rem}
+.track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--ground),#36c2cf)}
+.br.top1 .track i{background:linear-gradient(90deg,#ffb703,#ffd23f)}
+.br .pr{font-size:.8rem;color:var(--muted)}
+.br .tot{font:800 2rem/1 'Baloo 2',sans-serif;color:var(--ink)}
+.br.off{opacity:.55}
+.br.empty{background:rgba(255,255,255,.12);border:2px dashed rgba(255,255,255,.5);box-shadow:none;color:#fff;grid-template-columns:2.6rem minmax(0,1fr) auto}
+.br.empty .pr{color:#fff}.br.empty .tot{color:#fff}.br.empty .rk{background:rgba(255,255,255,.2)}
+.wall{display:grid;gap:1rem}
+.wcard{background:#fff;border-radius:18px;padding:.9rem 1rem;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.wcard header{display:flex;flex-wrap:wrap;gap:.2rem .7rem;align-items:center}
+.wcard header b{font:800 1.2rem 'Baloo 2',sans-serif}
+.wcard header .ico{width:30px;height:30px;background:#f4f6f8}
+.wcard header span{font-size:.85rem;color:var(--muted)}
+.wcard .kind{font-size:.78rem;font-weight:700;border-radius:999px;padding:0 .6rem;background:var(--sup);color:var(--ink)}
+.wcard .kind.essay{background:var(--ts)}
+.wcard .para{font-size:1rem;line-height:1.75;white-space:pre-wrap}
+.aw{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;margin-top:.5rem}
+.aw button{border:2px solid var(--coral);background:#fff;color:var(--coralD);border-radius:10px;font-weight:700;min-width:50px;min-height:40px}
+.aw button.on{background:var(--coral);color:#fff}
+.tf{border-top:2px dashed var(--line);margin-top:.7rem;padding-top:.5rem}
+.tfrow{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center;margin:.3rem 0}
+.tfrow .lab{font-size:.85rem;font-weight:700;color:var(--muted);margin-right:.2rem}
+.tfc{border:2px solid var(--line);background:#fff;border-radius:999px;padding:.1rem .7rem;font-weight:600;font-size:.85rem;min-height:36px}
+.tfc.on.g{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.tfc.on.w{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+textarea.tcom{min-height:3.5rem;font-size:.98rem;margin-top:.3rem}
+.confirm{display:inline-flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-weight:700;color:#fff}
+.note{font-size:.88rem;background:rgba(255,255,255,.9);border-radius:12px;padding:.5rem .8rem;margin-top:1rem}
+.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+.toast{position:fixed;left:50%;bottom:1rem;transform:translate(-50%,calc(100% + 2rem));visibility:hidden;background:var(--ink);color:#fff;font-weight:700;padding:.65rem 1.15rem;border-radius:14px;transition:transform .25s,visibility .25s;z-index:31;max-width:92vw;pointer-events:none;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+.toast.win{background:var(--sun);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.strip.moved{animation:none}.toast{transition:none}.node,.xpbar i{transition:none}.lvlb:hover .node{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top" id="top"></header>
+ <main id="app"><div class="sheet"><h1>Essay Quest</h1><p>Loading…</p></div></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+/* ================= LIVE CONNECTION SETUP =================
+   For school wifi: paste your Firebase web app settings here (see the setup guide).
+   If databaseURL stays empty, the game uses a direct phone-to-computer connection,
+   which some school networks block. */
+const FIREBASE_CONFIG={
+ apiKey:"",
+ authDomain:"",
+ databaseURL:"",
+ projectId:"",
+ appId:""
+};
+/* The web address of this activity, e.g. "https://yourname.github.io/essay-quest/".
+   The teacher QR code uses it when the page is opened as a file from your computer.
+   (When the page is opened from its web address, the QR code works without it.) */
+const SITE_URL="";
+
+/* ================= CONTENT (edit here) =================
+   Roles: ts = topic sentence, sup = supporting idea, exp = explanation, ex = example */
+const ROLES={ts:'Topic sentence',sup:'Supporting idea',exp:'Explanation',ex:'Example'};
+const ROLE_SHORT={ts:'Topic',sup:'Idea',exp:'Explain',ex:'Example'};
+
+/* Station 1 — Order & Label: sentences are written here in the CORRECT order */
+const ORDER=[
+ {id:'o1',q:'Social media should be banned for children under 16. Do you agree or disagree?',reason:'Mental health',s:[
+  ['ts','Firstly, banning social media for children under 16 would protect their mental health.'],
+  ['sup','Young users often compare their own lives with the perfect images they see online.'],
+  ['exp','This constant comparison can make them feel that they are not good enough.'],
+  ['ex','For instance, a teenager who sees edited holiday photos every day may start to feel unhappy with her own ordinary life.'],
+  ['sup','Moreover, many apps are designed to keep users scrolling for hours.'],
+  ['exp','As a result, children lose sleep and have less energy for school and family.'],
+  ['ex','For example, a thirteen-year-old who checks notifications late at night may find it hard to concentrate in class the next morning.']]},
+ {id:'o2',q:'Young people should take a gap year before starting university. Do you agree or disagree?',reason:'Real-life experience',s:[
+  ['ts','Another reason why a gap year is beneficial is that it helps young people gain real-life experience.'],
+  ['sup','During a gap year, many students take temporary jobs or internships.'],
+  ['exp','In this way, they learn how to manage money, follow workplace rules and solve problems on their own.'],
+  ['ex','For example, a student who works in a hotel for six months learns how to deal with demanding guests.'],
+  ['sup','In addition, travelling during a gap year allows young people to meet people from different cultures.'],
+  ['exp','This contact with other cultures helps them become more open-minded and confident before university starts.'],
+  ['ex','For instance, a student who volunteers on a farm in another country often returns with better language skills and new friendships.']]},
+ {id:'o3',q:'University students should be allowed to use AI tools in their assignments. Do you agree or disagree?',reason:'Future careers',s:[
+  ['ts','Finally, allowing AI tools in assignments prepares students for their future careers.'],
+  ['sup','Many companies already expect their employees to use AI tools in their daily tasks.'],
+  ['exp','Therefore, graduates who can use these tools effectively will have an advantage in the job market.'],
+  ['ex','For example, marketing teams now use AI programs to analyse customer data in minutes.'],
+  ['sup','Furthermore, using AI responsibly is a skill that students need to practise.'],
+  ['exp','If universities ban these tools, students will not learn how to check AI answers or use them ethically.'],
+  ['ex','For instance, a student who uses AI to find sources must still check whether those sources are reliable.']]},
+ {id:'o4',q:'Children should start learning a foreign language at primary school. Do you agree or disagree?',reason:'Learning is easier at a young age',s:[
+  ['ts','To begin with, children learn a foreign language more easily at an early age.'],
+  ['sup','Young learners can copy new sounds and accents naturally.'],
+  ['exp','This is because their brains are still developing and are very flexible.'],
+  ['ex','For example, a seven-year-old who hears English songs every day can often repeat them with a near-native accent.'],
+  ['sup','Moreover, young children are usually less afraid of making mistakes.'],
+  ['exp','As a result, they are more willing to speak and practise in front of others.'],
+  ['ex','For instance, primary school pupils often enjoy role-plays in English, while many teenagers feel too shy to take part.']]}
+];
+
+/* Station 2 — Paragraph Doctor: f = the problem; fix[0] is the correct treatment */
+const SYM={offtopic:'Off-topic',opposite:'Supports the opposite view',linker:'Missing or wrong linker',personal:'Personal (I / my / you)',informal:'Informal language',general:'Example too general'};
+const DOC=[
+ {id:'d1',q:'Living in a big city is better than living in a small town. Do you agree or disagree?',reason:'Job opportunities',s:[
+  {t:'Firstly, big cities offer far more job opportunities than small towns.'},
+  {t:'Most large companies have their head offices in big cities.'},
+  {t:'This means that people can find positions that match their qualifications and interests.'},
+  {t:'For example, my cousin found a great job in Istanbul after only two weeks.',f:'personal',fix:['For example, an engineer in Istanbul can choose between dozens of companies in the same sector.','For example, I think Istanbul has many jobs for everyone.','For example, my cousin, who is an engineer, found a great job in Istanbul.']},
+  {t:'Salaries in big cities are usually higher.',f:'linker',fix:['Moreover, salaries in big cities are usually higher.','However, salaries in big cities are usually higher.','For example, salaries in big cities are usually higher.']},
+  {t:'Companies pay more because living costs and competition for skilled workers are higher.'},
+  {t:'However, rent in big cities is so expensive that many workers cannot save any money.',f:'opposite',fix:['For instance, a software developer in a big city may earn much more than one doing the same job in a small town.','Rent in big cities is very expensive, too.','For instance, small towns are quieter and safer than big cities.']}]},
+ {id:'d2',q:'Homework should be banned at primary school. Do you agree or disagree?',reason:'More time to play and be with family',s:[
+  {t:'Secondly, banning homework would give young children more free time.'},
+  {t:'Play is essential for children’s physical and social development.'},
+  {t:'It’s super important ’cause kids learn to share and solve problems with their friends.',f:'informal',fix:['It is important because children learn to share and solve problems with their friends.','It’s very important because kids learn to share with friends.','Play is super important for kids, in my opinion.']},
+  {t:'For instance, children who build a sandcastle together have to cooperate and take turns.'},
+  {t:'Moreover, without homework, children can spend more time with their families.'},
+  {t:'Many teachers spend hours every evening marking homework.',f:'offtopic',fix:['Family activities such as cooking or reading together strengthen the bond between parents and children.','Teachers also need more free time in the evenings.','Homework is given in many countries around the world.']},
+  {t:'For example, families do many things together.',f:'general',fix:['For example, a family can cook dinner together and talk about their day instead of arguing over maths exercises.','For example, families are very important for children.','For example, many different things can be done by families.']}]},
+ {id:'d3',q:'Governments should spend more money on space exploration. Do you agree or disagree?',reason:'More urgent problems on Earth',s:[
+  {t:'Firstly, there are more urgent problems on Earth that need funding.'},
+  {t:'Millions of people still do not have access to clean water or basic healthcare.'},
+  {t:'Money spent on a single space mission could improve the lives of these people immediately.'},
+  {t:'For example, satellites help scientists predict natural disasters and save lives.',f:'opposite',fix:['For example, the cost of one rocket launch could pay for clean water systems in many rural villages.','For example, satellites are very expensive to build.','For example, space is a very interesting subject for scientists.']},
+  {t:'However, climate change requires huge investment in clean energy.',f:'linker',fix:['In addition, climate change requires huge investment in clean energy.','For instance, climate change requires huge investment in clean energy.','However, climate change does not require any investment.']},
+  {t:'Without this investment, extreme weather events will become more frequent and more destructive.'},
+  {t:'For instance, you can see that floods are destroying more homes every year.',f:'personal',fix:['For instance, floods in coastal regions now destroy thousands of homes every year.','For instance, you know that floods are very bad.','For instance, I have seen many floods on TV this year.']}]},
+ {id:'d4',q:'Mass tourism does more harm than good to local communities. Do you agree or disagree?',reason:'Damage to the natural environment',s:[
+  {t:'Finally, mass tourism causes serious damage to the natural environment.'},
+  {t:'I think large numbers of visitors produce huge amounts of waste.',f:'personal',fix:['Large numbers of visitors produce huge amounts of waste.','In my opinion, visitors produce a lot of waste.','I believe that visitors produce waste.']},
+  {t:'Local services are often unable to collect and recycle all of this rubbish.'},
+  {t:'For example, popular beaches in summer are often covered with plastic bottles and food packaging.'},
+  {t:'Furthermore, new hotels and roads destroy natural habitats.'},
+  {t:'Hotel prices also rise sharply during the high season.',f:'offtopic',fix:['Builders cut down forests and fill in wetlands, so many animals lose their homes.','Hotels are usually full during the high season.','Many tourists prefer to stay in cheap hotels.']},
+  {t:'For instance, loads of coastal areas’ve lost their forests ’cause of huge resorts.',f:'informal',fix:['For instance, many coastal areas have lost their forests because of large resorts.','For instance, lots of coastal areas lost forests ’cause of resorts.','For instance, I visited a resort that was built in a forest.']}]}
+];
+
+/* Station 3 — Strong or Weak?: why[0] is the correct reason */
+const PAIRS=[
+ {id:'p1',role:'ts',ctx:'Cars should be banned from city centres. · Reason: cleaner air',strong:'Firstly, banning cars from city centres would significantly reduce air pollution.',weak:'Firstly, cars are everywhere in city centres nowadays.',why:['It states the major reason clearly.','It starts with a sequence word.','It is longer.']},
+ {id:'p2',role:'sup',ctx:'Online learning is as effective as classroom learning. · Reason: flexibility',strong:'Online students can watch recorded lectures at any time that suits them.',weak:'For example, Ayşe watches her lessons at midnight.',why:['It is a general supporting idea, not an example.','It does not use a name.','It is in the present simple.']},
+ {id:'p3',role:'ex',ctx:'Idea: regular exercise improves students’ concentration.',strong:'For instance, students who walk for twenty minutes before an exam often find it easier to focus on the questions.',weak:'For instance, exercise is good for everyone.',why:['It is specific: it shows who, what and when.','It has a signal phrase.','It is about health.']},
+ {id:'p4',role:'exp',ctx:'Idea: public libraries help students from low-income families.',strong:'This is because students who cannot afford books or the internet at home can use them for free.',weak:'Libraries are also quiet places to meet friends.',why:['It explains why the idea is true.','It gives a personal example.','It uses more difficult words.']},
+ {id:'p5',role:'sup',ctx:'Schools should teach cooking. · Reason: saving money · (second supporting idea)',strong:'Moreover, people who can cook spend less money on takeaway food.',weak:'However, people who can cook spend less money on takeaway food.',why:['It uses an addition linker, not a contrast linker.','It is more formal.','It is shorter.']},
+ {id:'p6',role:'ex',ctx:'Schools should teach cooking. · Idea: people who cook eat more healthily.',strong:'For example, a student who prepares simple meals at home usually eats more vegetables than one who lives on fast food.',weak:'For example, I eat much healthier food since I learned to cook.',why:['It avoids personal examples (I / my).','It is more interesting.','It uses the present simple.']},
+ {id:'p7',role:'ts',ctx:'Museums should be free for everyone. · Reason: education',strong:'Secondly, free museums would give everyone the chance to learn about history and art.',weak:'Secondly, free museums are gonna be awesome for learning stuff.',why:['It uses academic, formal language.','It has more words.','It talks about the future.']},
+ {id:'p8',role:'exp',ctx:'Museums should be free. · Idea: free entry attracts more young people.',strong:'Many students cannot afford entrance tickets, so free entry turns a museum into a realistic option for a day out.',weak:'Museums also need ticket money to protect their old objects.',why:['It stays on the idea and does not support the opposite view.','It uses the word “so”.','It is longer.']},
+ {id:'p9',role:'sup',ctx:'Video games can be good for children. · Reason: problem-solving skills',strong:'Many strategy games require players to plan several steps ahead.',weak:'All video games make every child a genius.',why:['It avoids exaggeration (all / every / always).','It uses simpler words.','It is in the present simple.']},
+ {id:'p10',role:'ex',ctx:'Companies should encourage car-sharing. · Idea: car-sharing reduces traffic.',strong:'For instance, if four colleagues who live in the same area share one car, three fewer cars travel to the office every morning.',weak:'For instance, 97.3% of all traffic problems in the world would disappear with car-sharing.',why:['It does not use an invented statistic.','It has no numbers.','It sounds more positive.']}
+];
+
+/* Station 4 — Step-by-step writing prompts. pos: 1 = first body, 2 = second, 3 = final */
+const PROMPTS=[
+ {id:'w1',q:'Social media should be banned for children under 16. Do you agree or disagree?',thesis:'Social media should be banned for children under 16 for several reasons.',reason:'Safety online',pos:2,ideas:['contact with strangers who hide their real identity','cyberbullying in group chats and comments']},
+ {id:'w2',q:'All university students should study abroad for at least one semester. Do you agree or disagree?',thesis:'Studying abroad for a semester is highly beneficial for university students.',reason:'Language skills',pos:1,ideas:['using the language every day outside the classroom','learning academic vocabulary in real lectures']},
+ {id:'w3',q:'Governments should spend more money on space exploration. Do you agree or disagree?',thesis:'Governments should not spend large amounts of money on space exploration.',reason:'Damage to the environment',pos:3,ideas:['rocket launches release harmful gases','old satellites leave dangerous rubbish in space']},
+ {id:'w4',q:'Video games should be part of children’s education. Do you agree or disagree?',thesis:'Video games can be a useful part of children’s education.',reason:'Motivation',pos:1,ideas:['points and levels reward progress immediately','children keep trying after they make a mistake']}
+];
+const WSTEPS=[
+ {k:'ts',r:'ts',name:'Topic sentence',do:'Start with a sequence word and state the major reason.'},
+ {k:'s1',r:'sup',name:'Supporting idea 1',do:'Write a general idea that supports the major reason. Not an example yet.',idea:0},
+ {k:'e1',r:'exp',name:'Explanation 1',do:'Explain supporting idea 1: why is it true, or what does it lead to?'},
+ {k:'x1',r:'ex',name:'Example 1',do:'Give a specific example for idea 1: who, what, where? No I / my / you.'},
+ {k:'s2',r:'sup',name:'Supporting idea 2',do:'Write a second idea. Start with an addition linker.',idea:1},
+ {k:'e2',r:'exp',name:'Explanation 2',do:'Explain supporting idea 2.'},
+ {k:'x2',r:'ex',name:'Example 2',do:'Give a specific example for idea 2.'}
+];
+const STARTS={ts:{1:['Firstly, ','To begin with, ','The first reason is that '],2:['Secondly, ','Another reason is that ','The second reason is that '],3:['Finally, ','Lastly, ','The final reason is that ']},
+ sup:['Many ','Most ','People who '],sup2:['Moreover, ','Furthermore, ','In addition, '],exp:['This is because ','This means that ','As a result, ','Therefore, '],ex:['For example, ','For instance, ']};
+
+/* Station 5 — Free Writing: prof-style opinion essays (300–350 words) */
+const PROF=[
+ {id:'e1',theme:'Education',q:'Universities should replace traditional exams with project-based assessment.'},
+ {id:'e2',theme:'Language',q:'Learning English is no longer necessary because translation apps are good enough.'},
+ {id:'e3',theme:'Media',q:'Social media platforms should be held responsible for false information shared by their users.'},
+ {id:'e4',theme:'Education',q:'Artificial intelligence will make teachers unnecessary in the future.'},
+ {id:'e5',theme:'Environment',q:'Individuals cannot do much to stop climate change; only governments and large companies can.'},
+ {id:'e6',theme:'Health',q:'Governments should put extra taxes on unhealthy food and sugary drinks.'},
+ {id:'e7',theme:'Travel',q:'Tourists should pay a special tax to visit popular cities such as Venice or Istanbul.'},
+ {id:'e8',theme:'Environment',q:'Single-use plastics should be completely banned.'},
+ {id:'e9',theme:'Sports',q:'Professional athletes are paid far more than the value they bring to society.'},
+ {id:'e10',theme:'Arts',q:'Art and music lessons are as important as maths and science at school.'},
+ {id:'e11',theme:'Advertising',q:'Advertising aimed at children should be banned.'},
+ {id:'e12',theme:'Crime',q:'Prison is not the most effective way to reduce crime.'}
+];
+const PROF_ASK='To what extent do you agree or disagree?';
+const ESSAY={min:300,max:350,minSend:150,minutes:70};
+/* Linker bank (Station 5). re = how the feedback finds this type of linker in the essay */
+const LINKERS=[
+ {k:'seq',name:'Sequence',use:'to start each body paragraph',re:/\b(firstly|first of all|to begin with|secondly|thirdly|finally|lastly|another reason)\b/i,list:['Firstly,','To begin with,','Secondly,','Another reason is that','Finally,']},
+ {k:'add',name:'Addition',use:'to add a second supporting idea',re:/\b(moreover|furthermore|in addition|additionally|what is more)\b/i,list:['Moreover,','Furthermore,','In addition,','What is more,']},
+ {k:'ex',name:'Example',use:'to give a specific example',re:/\b(for example|for instance|such as|a good example of this)\b/i,list:['For example,','For instance,','such as','A good example of this is']},
+ {k:'res',name:'Cause and result',use:'to explain why or what happens',re:/\b(as a result|therefore|consequently|because|due to|this means that|thus)\b/i,list:['because','This means that','As a result,','Therefore,','Consequently,']},
+ {k:'con',name:'Contrast',use:'to mention and answer the opposite view',re:/\b(however|on the other hand|although|even though|whereas|nevertheless)\b/i,list:['However,','On the other hand,','Although','Even though','Nevertheless,']},
+ {k:'end',name:'Conclusion',use:'to start the conclusion',re:/\b(in conclusion|to conclude|to sum up|all in all|in summary|all things considered|taking everything into account|to summari[sz]e)\b/i,list:['In conclusion,','To sum up,','All in all,']}
+];
+/* Paragraph structure notes (Station 5) */
+const STRUCT=[
+ {t:'Introduction (3–4 sentences)',steps:['General statement: introduce the topic.','Background: why the topic matters, or what people think about it.','Thesis (last sentence): your clear opinion, and your main reasons if you like.'],pat:'Although some people argue that …, I strongly believe that … because … and …'},
+ {t:'Body paragraph (6–8 sentences)',steps:['Topic sentence: sequence linker + ONE main reason (Firstly, … / Secondly, … / Finally, …).','Supporting idea 1 → explanation (because … / This means that …) → specific example (For example, …).','Supporting idea 2 with an addition linker (Moreover, …) → explanation → example.','Optional: a concluding sentence that links back to your thesis.'],pat:'Firstly, … . This is because … . For example, … . Moreover, … . As a result, … .'},
+ {t:'Conclusion (2–4 sentences)',steps:['Conclusion linker + your opinion again, in different words.','Summarise your main reasons in one sentence.','Final thought: a recommendation or a prediction. No new ideas!'],pat:'In conclusion, I firmly believe that … . If …, … will …'},
+ {t:'Opposing view (optional, but strong)',steps:['Mention what people on the other side think.','Answer it: show why your opinion is still stronger.'],pat:'Some people claim that … . However, … .'}
+];
+/* Teacher quick feedback buttons */
+const TFB_GOOD=['Clear thesis','Well-organised paragraphs','Good use of linkers','Good specific examples','Formal, academic style'];
+const TFB_WORK=['Make your thesis clearer','Start each body paragraph with a topic sentence','Use a wider range of linkers','Add specific examples','Develop your explanations','Check subject–verb agreement','Check your tenses','Check spelling and punctuation','Avoid short forms and informal words','Write a stronger conclusion'];
+const ESSAY_CHECKS=['My introduction ends with a clear thesis (my opinion).','Each body paragraph starts with a topic sentence.','I support my ideas with explanations and specific examples, not personal stories.','My conclusion restates my opinion in different words.','I checked my grammar, spelling and punctuation.'];
+
+/* Points */
+const PT={role:2,pos:2,dxRight:6,dxHalf:2,dxWrong:-3,treat:4,pick:4,why:3,write:10,essay:10};
+const BONUS=[0,5,10,15,20];
+
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const derange=n=>{let o;do{o=shuf([...Array(n).keys()])}while(n>1&&o.filter((v,i)=>v===i).length>1);return o};
+const words=t=>(String(t).trim().match(/\S+/g)||[]).length;
+const paras=t=>String(t).split(/\n+/).filter(p=>words(p)>=3).length;
+const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,20);
+const uid=()=>Math.random().toString(36).slice(2,11);
+let tT;const toast=(m,w)=>{const t=$('#toast');t.textContent=m;t.classList.toggle('win',!!w);t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2400)};
+const QS=new URLSearchParams(location.search);
+const ord=i=>`${i}${(i%100>10&&i%100<14)?'th':['th','st','nd','rd'][i%10]||'th'}`;
+
+const STATIONS=[
+ {id:'order',c:'l1',target:4,name:'Sentence Order',wd:'Put the 7 sentences of a body paragraph in order and label what each sentence does.',n:ORDER.length,unit:'paragraphs',hl:'ts',
+  how:['Read the essay question and the reason for this paragraph.','Use ▲ and ▼ to move the sentences into the right order.','Under each sentence, tap its job: Topic, Idea, Explain or Example.','Press Check.'],pts:'+2 for each sentence in the right place, +2 for each right label.'},
+ {id:'doctor',c:'l2',target:4,name:'Paragraph Doctor',wd:'Find the 3 problem sentences in a paragraph, say what is wrong and choose a better sentence.',n:DOC.length,unit:'paragraphs',hl:'exp',
+  how:['Every paragraph has 3 problem sentences.','Tap a sentence, then choose what is wrong with it.','Press Submit diagnosis.','For each problem, choose the best new sentence.'],pts:'+6 for a right diagnosis, −3 if you mark a sentence that was fine, +4 for each right treatment.'},
+ {id:'pick',c:'l3',target:10,name:'Strong or Weak?',wd:'Compare two sentences, choose the stronger one and say why.',n:PAIRS.length,unit:'pairs',hl:'sup',
+  how:['Read the essay question and the job of the sentence.','Tap the stronger sentence: A or B.','Then choose the reason why it is stronger.'],pts:'+4 for the right sentence, +3 for the right reason.'},
+ {id:'write',c:'l4',target:2,name:'Build a Paragraph',wd:'Write your own body paragraph, one sentence at a time, with tips for each sentence.',n:PROMPTS.length,unit:'questions',hl:'ex',
+  how:['Choose an essay question.','Write the 7 sentences one by one. Use the buttons above the box to start a sentence.','The tips under the box turn green when your sentence looks right.','Send the finished paragraph to your teacher.'],pts:'+10 when you send it. Your teacher can give up to +20 more.'},
+ {id:'free',c:'l5',target:1,boss:true,name:'Free Writing: Prof Essay',wd:'Choose a proficiency-style topic and write a full opinion essay of 300–350 words.',n:PROF.length,unit:'topics',hl:'ts',
+  how:['Choose one topic.','Open the paragraph notes and the linker bank if you need help.','Write your essay in the box. Press Enter to start a new paragraph. Aim for 300–350 words; you can start the 70-minute exam timer.','Press “Get feedback on my essay” to check your structure, linkers and style. Improve your essay.','Send it to your teacher. Your teacher’s feedback will appear under your essay.'],pts:'+10 when you send it. Your teacher can give up to +20 more.'}
+];
+const ST=id=>STATIONS.find(s=>s.id===id);
+const ALL=STATIONS.map(s=>s.id);
+
+/* team icons and level icons */
+const ICONS=[
+ {n:'Star',c:'#f5a300',p:'<polygon points="12,2 15,9 22,9.5 16.5,14 18.5,21 12,17 5.5,21 7.5,14 2,9.5 9,9"/>'},
+ {n:'Crown',c:'#e8a000',p:'<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>'},
+ {n:'Heart',c:'#ff4d7e',p:'<path d="M12 21s-8.5-5.2-8.5-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.5 2.8C20.5 15.8 12 21 12 21z"/>'},
+ {n:'Leaf',c:'#22a85a',p:'<path d="M20 3C8 3 4 9.5 4 15.5c0 2.2 1 4.5 1 4.5s2.4-6.4 9.5-9.5C9 14.6 8 18 8 20c8.5 0 12-7 12-17z"/>'},
+ {n:'Flame',c:'#ff6a13',p:'<path d="M12 2c1 4.5 6.5 6.5 6.5 12.5a6.5 6.5 0 0 1-13 0c0-3.2 2-5.4 3.2-6.4 0 2.2 1 3.4 2.2 3.4C11 7.5 10 5 12 2z"/>'},
+ {n:'Diamond',c:'#1e9bf0',p:'<path d="M6.5 3h11L22 9 12 21 2 9z"/>'},
+ {n:'Bolt',c:'#7a5cff',p:'<path d="M13.5 2L4 14h7l-1.5 8L19 10h-7z"/>'},
+ {n:'Moon',c:'#3d5a80',p:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>'}
+];
+const icoSVG=(i,sz=26)=>{const x=ICONS[(+i||0)%ICONS.length];return `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" aria-hidden="true"><g fill="${x.c}">${x.p}</g></svg>`};
+const icoBubble=(i,cls='')=>`<span class="ico ${cls}" title="${ICONS[(+i||0)%ICONS.length].n}">${icoSVG(i)}</span>`;
+const LVL_ICON={
+ order:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h12M4 18h8" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg>',
+ doctor:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="currentColor"/></svg>',
+ pick:'<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v17M7 20h10M4 7h16"/><path d="M4 7l-2.5 6a2.8 2.8 0 0 0 5 0zM20 7l-2.5 6a2.8 2.8 0 0 0 5 0z"/></g></svg>',
+ write:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-5.2L16 4l4 4L9.2 18.8z" fill="currentColor"/><path d="M14 6l4 4" stroke="#fff" stroke-width="1.6"/></svg>',
+ free:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5a6 6 0 0 1-12 0z" fill="currentColor"/><rect x="10.5" y="13.5" width="3" height="3.5" fill="currentColor"/><rect x="7" y="17" width="10" height="3.5" rx="1" fill="currentColor"/><path d="M6 5H3v1.5A4.5 4.5 0 0 0 6.6 11M18 5h3v1.5a4.5 4.5 0 0 1-3.6 4.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
+};
+function confetti(){
+ try{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return}catch(e){}
+ const c=document.createElement('canvas');c.className='confetti';document.body.appendChild(c);
+ const W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext('2d'),cols=['#ffd23f','#ff6b6b','#5ec2ff','#7bd65a','#ffffff','#ff9f1c'];
+ const P=Array.from({length:110},()=>({x:W/2+(Math.random()-.5)*W*.4,y:H*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*13-5,r:Math.random()*7+5,c:cols[Math.floor(Math.random()*cols.length)],a:Math.random()*6,s:(Math.random()-.5)*.4}));
+ let t=0;(function f(){x.clearRect(0,0,W,H);P.forEach(p=>{p.vy+=.38;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.s;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++t<100)requestAnimationFrame(f);else c.remove()})();
+}
+function win(msg){toast(msg,true);confetti()}
+
+/* ================= STATE ================= */
+const KEY='essayQuest.v1'+(QS.get('k')?'.'+QS.get('k'):'');
+const blankBox=()=>({res:{order:{},doctor:{},pick:{},write:{},free:{}},at:{order:0,doctor:0,pick:0,write:null,free:null}});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||typeof S!=='object') S={};
+S.mode=['solo','team','host'].includes(S.mode)?S.mode:null;
+S.view=S.view||'home';
+const fixBox=b=>{if(!b||!b.res)return null;const n=blankBox();Object.keys(n.res).forEach(k=>{if(!b.res[k])b.res[k]={}});Object.keys(n.at).forEach(k=>{if(!(k in b.at))b.at[k]=n.at[k]});return b};
+S.solo=fixBox(S.solo)||blankBox();
+S.team=S.team?fixBox(S.team):null;
+if(!S.host||!S.host.code) S.host=null;
+if(S.mode==='team'&&!S.team)S.mode=null;if(S.mode==='host'&&!S.host)S.mode=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const B=()=>S.mode==='team'?S.team:S.solo;
+let pending=null,lastMoved=null,joinErr='',siteErr='',siteEdit=false,bigQR=false,wallDirty=false;
+
+function auto(box){
+ let n=0;const R=box.res;
+ Object.values(R.order).forEach(x=>{if(x.done)n+=x.pts});
+ Object.values(R.doctor).forEach(x=>{n+=(x.dpts||0)+(x.tpts||0)});
+ Object.values(R.pick).forEach(x=>{n+=x.pts||0});
+ Object.values(R.write).forEach(x=>{n+=x.pts||0});
+ Object.values(R.free).forEach(x=>{n+=x.pts||0});
+ return n;
+}
+function prog(box){const R=box.res;return{order:Object.values(R.order).filter(x=>x.done).length,doctor:Object.values(R.doctor).filter(x=>x.phase==='done').length,pick:Object.values(R.pick).filter(x=>x.why!=null).length,write:Object.values(R.write).filter(x=>x.pts).length,free:Object.values(R.free).filter(x=>x.pts).length}}
+function stationStats(box,id){const R=box.res;let done=0,got=0,max=0;
+ if(id==='order')ORDER.forEach(o=>{const x=R.order[o.id];if(x&&x.done){done++;got+=x.pts;max+=o.s.length*(PT.role+PT.pos)}});
+ if(id==='doctor')DOC.forEach(d=>{const x=R.doctor[d.id];if(x&&x.phase==='done'){done++;got+=x.dpts+x.tpts;max+=d.s.filter(t=>t.f).length*(PT.dxRight+PT.treat)}});
+ if(id==='pick')PAIRS.forEach(p=>{const x=R.pick[p.id];if(x&&x.why!=null){done++;got+=x.pts;max+=PT.pick+PT.why}});
+ if(id==='write')done=Object.values(R.write).filter(x=>x.pts).length;
+ if(id==='free')done=Object.values(R.free).filter(x=>x.pts).length;
+ return {done,acc:max?got/max:1}}
+function stars(box,id){const st=ST(id),{done,acc}=stationStats(box,id);if(!done)return 0;if(done>=st.target&&acc>=.8)return 3;if(done>=Math.ceil(st.target/2)&&acc>=.6)return 2;return 1}
+const totalStars=box=>STATIONS.reduce((a,s)=>a+stars(box,s.id),0);
+const starHTML=n=>`<span class="stars" aria-label="${n} of 3 stars">${[0,1,2].map(i=>`<i class="${i<n?'on':''}">★</i>`).join('')}</span>`;
+function myBonus(){return S.mode==='team'&&S.team.bonus?Object.values(S.team.bonus).reduce((a,b)=>a+(+b||0),0):0}
+const myScore=()=>auto(B())+myBonus();
+
+function ordState(o){const R=B().res.order;return R[o.id]||(R[o.id]={arr:derange(o.s.length),lab:{},done:false,pts:0})}
+function docState(d){const R=B().res.doctor;if(!R[d.id]){const opt={};d.s.forEach((x,i)=>{if(x.f)opt[i]=shuf([0,1,2])});R[d.id]={mark:{},sel:null,phase:'diag',dpts:0,tpts:0,tp:{},opt}}return R[d.id]}
+function pickState(p){const R=B().res.pick;return R[p.id]||(R[p.id]={side:Math.random()<.5?0:1,choice:null,why:null,wo:shuf([0,1,2]),pts:0})}
+function wrState(w){const R=B().res.write;return R[w.id]||(R[w.id]={t:WSTEPS.map(()=>''),step:0,pts:0,sent:0})}
+function frState(e){const R=B().res.free;return R[e.id]||(R[e.id]={text:'',chk:{},end:0,pts:0,sent:0})}
+function mySubs(){
+ const L=[],R=B().res;
+ PROMPTS.forEach(p=>{const w=R.write[p.id];if(w&&w.sent)L.push({pid:p.id,kind:'para',text:w.t.map(x=>x.trim()).join(' '),at:w.sent})});
+ PROF.forEach(p=>{const w=R.free[p.id];if(w&&w.sent)L.push({pid:p.id,kind:'essay',text:w.text.trim(),at:w.sent})});
+ return L;
+}
+const subTitle=pid=>{const p=PROMPTS.find(x=>x.id===pid);if(p)return {kind:'Paragraph',title:p.q.replace(/ Do you agree or disagree\?$/,''),extra:'Reason: '+p.reason};const e=PROF.find(x=>x.id===pid);return e?{kind:'Essay',title:e.q,extra:e.theme}:{kind:'',title:'',extra:''}};
+
+/* ================= LIVE CONNECTION =================
+   Two ways: Firebase (works on most school networks) or PeerJS (direct, used when Firebase is not set up). */
+let NET=null,db=null;
+try{if(FIREBASE_CONFIG.databaseURL&&window.firebase&&firebase.initializeApp){if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);db=firebase.database();NET='fb'}}catch(e){db=null}
+if(!NET&&typeof window.Peer==='function')NET='p2p';
+const TS=()=>window.firebase&&firebase.database&&firebase.database.ServerValue?firebase.database.ServerValue.TIMESTAMP:Date.now();
+let live=false,netMsg='',retryT=null,tries=0,fbOffs=[],fbConn=false,roomOk=false,boardT=null,lastSubs='';
+let peer=null,conns=new Map(),online=new Set(),hostConn=null;
+const PEER_PREFIX='essayquest-';
+const hostPeer=c=>PEER_PREFIX+String(c).toLowerCase();
+function peerOpts(){const o={debug:0};if(QS.get('ph')){o.host=QS.get('ph');o.port=+(QS.get('pp')||9000);o.path=QS.get('pa')||'/';o.secure=QS.get('ps')==='1'}return o}
+const newCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];return c};
+const onWeb=()=>/^https?:/.test(location.protocol);
+function siteBase(){if(onWeb())return location.origin+location.pathname;const u=String(S.site||SITE_URL||'').trim();return /^https?:\/\/[^\s]+$/i.test(u)?u.split(/[?#]/)[0]:''}
+function joinURL(){const base=siteBase();if(!base)return '';const q=onWeb()?new URLSearchParams(location.search):new URLSearchParams();q.delete('join');q.delete('k');q.set('join',S.host.code);return base+'?'+q.toString()}
+const roomRef=c=>db.ref('rooms/'+c);
+function fbOn(ref,ev,cb){ref.on(ev,cb,()=>{});fbOffs.push(()=>ref.off(ev,cb))}
+function netReset(){clearTimeout(retryT);clearTimeout(boardT);fbOffs.forEach(f=>{try{f()}catch(e){}});fbOffs=[];fbConn=false;roomOk=false;lastSubs='';
+ try{if(peer)peer.destroy()}catch(e){}peer=null;hostConn=null;conns=new Map();online=new Set();live=false}
+function connect(){
+ if(!NET){netMsg='The live connection could not load. Check the internet connection.';liveUpdate();return}
+ if(S.mode==='host')(NET==='fb'?fbHost:p2pHost)();else if(S.mode==='team')(NET==='fb'?fbTeam:p2pTeam)();
+}
+/* --- Firebase: teacher --- */
+async function fbHost(){
+ netReset();netMsg='Opening the room…';liveUpdate();
+ const R=roomRef(S.host.code);
+ try{
+  if(!S.host.claimed){
+   const c=await R.child('cfg').once('value');
+   if(c.exists()&&Date.now()-(+(c.val().at)||0)<12*36e5){S.host.code=newCode();save();render();return fbHost()}
+   await R.set({cfg:{open:S.host.open,at:TS()}});S.host.claimed=true;save();render();
+  }else await R.child('cfg').update({open:S.host.open});
+ }catch(e){netMsg='Could not reach Firebase. Check the setup and the internet.';liveUpdate();retryT=setTimeout(fbHost,5000);return}
+ fbOn(db.ref('.info/connected'),'value',s=>{live=!!s.val();if(!live)netMsg='Reconnecting…';else netMsg='';liveUpdate()});
+ fbOn(R.child('teams'),'value',s=>{const v=s.val()||{};Object.keys(v).forEach(sid=>{const x=v[sid]||{};const T=S.host.teams[sid]||(S.host.teams[sid]={subs:{}});T.name=clean(x.name)||'Team';T.icon=Math.max(0,Math.min(ICONS.length-1,+x.icon||0));T.auto=Math.max(0,Math.min(99999,+x.auto||0));T.prog=x.prog&&typeof x.prog==='object'?x.prog:{};T.online=!!x.online});save();pushBoard();liveUpdate()});
+ fbOn(R.child('subs'),'value',s=>{const v=s.val()||{};Object.keys(v).forEach(sid=>{const T=S.host.teams[sid]||(S.host.teams[sid]={name:'Team',auto:0,prog:{}});T.subs=cleanSubs(Object.values(v[sid]||{}),T.subs||{})});save();liveUpdate()});
+}
+/* --- Firebase: team --- */
+function fbTeam(){
+ netReset();netMsg='Connecting…';liveUpdate();
+ const R=roomRef(S.team.code),me=R.child('teams/'+S.team.sid);
+ fbOn(db.ref('.info/connected'),'value',s=>{fbConn=!!s.val();if(fbConn){me.onDisconnect().update({online:false});sendState(true)}upd()});
+ fbOn(R.child('cfg'),'value',s=>{const c=s.val();roomOk=!!c;if(c)applyOpen(Array.isArray(c.open)?c.open:Object.values(c.open||{}));else applyOpen([]);upd()});
+ fbOn(R.child('board'),'value',s=>{const v=s.val();S.team.board=v?(Array.isArray(v)?v:Object.values(v)).filter(Boolean).slice(0,80):[];liveUpdate()});
+ fbOn(R.child('bonus/'+S.team.sid),'value',s=>applyBonus(s.val()||{}));
+ fbOn(R.child('fbk/'+S.team.sid),'value',s=>applyFbk(s.val()||{}));
+ function upd(){live=fbConn&&roomOk;netMsg=!fbConn?'Connecting…':!roomOk?'Room not found. Check the code with your teacher.':'';liveUpdate()}
+}
+function pushBoard(){if(NET!=='fb'||S.mode!=='host')return;clearTimeout(boardT);boardT=setTimeout(()=>{try{roomRef(S.host.code).child('board').set(boardRows().slice(0,80).map(r=>({sid:r.sid,name:r.name,total:r.total})))}catch(e){}},700)}
+/* --- PeerJS: teacher --- */
+function p2pHost(){
+ netReset();netMsg='Opening the room…';liveUpdate();
+ const p=peer=new window.Peer(hostPeer(S.host.code),peerOpts());
+ p.on('open',()=>{tries=0;live=true;netMsg='';liveUpdate()});
+ p.on('error',e=>{if(p!==peer)return;live=false;
+  if(e.type==='unavailable-id'){tries++;netMsg=tries<12?'Reconnecting to your room…':'This code is busy. Close the room and open a new one.';liveUpdate();if(tries<12)retryT=setTimeout(p2pHost,4000)}
+  else{netMsg='Connection problem. Retrying…';liveUpdate();retryT=setTimeout(()=>{if(p===peer&&!p.destroyed){try{p.disconnected?p.reconnect():p2pHost()}catch(x){p2pHost()}}},3000)}});
+ p.on('disconnected',()=>{if(p!==peer)return;live=false;liveUpdate();setTimeout(()=>{try{if(!p.destroyed)p.reconnect()}catch(x){}},1500)});
+ p.on('connection',c=>{
+  c.on('open',()=>{conns.set(c,null)});
+  c.on('data',m=>{if(!m||m.t!=='st'||typeof m.sid!=='string')return;const sid=m.sid.slice(0,16);conns.set(c,sid);online.add(sid);
+   const T=S.host.teams[sid]||(S.host.teams[sid]={});T.name=clean(m.name)||'Team';T.icon=Math.max(0,Math.min(ICONS.length-1,+m.icon||0));T.auto=Math.max(0,Math.min(99999,+m.auto||0));T.prog=m.prog&&typeof m.prog==='object'?m.prog:{};
+   T.subs=cleanSubs(Array.isArray(m.subs)?m.subs:[],T.subs||{});save();broadcast();liveUpdate()});
+  const gone=()=>{const sid=conns.get(c);conns.delete(c);if(sid&&![...conns.values()].includes(sid))online.delete(sid);liveUpdate()};
+  c.on('close',gone);c.on('error',gone)});
+}
+function cleanSubs(arr,old){const out={};arr.slice(0,PROMPTS.length+PROF.length).forEach(x=>{if(!x||!subTitle(x.pid).kind)return;const text=String(x.text||'').slice(0,4000);out[x.pid]={kind:x.kind==='essay'?'essay':'para',text,at:+x.at||Date.now(),edited:!!(old[x.pid]&&(old[x.pid].text!==text||old[x.pid].edited))}});return out}
+function sendCfg(c){try{if(!c.open)return;const sid=conns.get(c);c.send({t:'cfg',fbk:sid?((S.host.fbk||{})[sid]||{}):{},open:S.host.open,board:boardRows().map(r=>({sid:r.sid,name:r.name,total:r.total})).slice(0,80),bonus:sid?(S.host.bonus[sid]||{}):{}})}catch(e){}}
+function broadcast(){if(NET==='fb'){pushBoard();return}for(const c of conns.keys())sendCfg(c)}
+/* --- PeerJS: team --- */
+function p2pTeam(){
+ netReset();netMsg='Connecting…';liveUpdate();
+ const p=peer=new window.Peer(peerOpts());
+ p.on('open',()=>teamConnect());
+ p.on('error',e=>{if(p!==peer)return;live=false;netMsg=e.type==='peer-unavailable'?'Room not found. Check the code. Retrying…':'Connection problem. Retrying…';liveUpdate();clearTimeout(retryT);retryT=setTimeout(teamConnect,3000)});
+ p.on('disconnected',()=>{if(p!==peer)return;setTimeout(()=>{try{if(!p.destroyed)p.reconnect()}catch(x){}},1500)});
+}
+function teamConnect(){
+ const p=peer;if(!p||p.destroyed||S.mode!=='team')return;
+ if(p.disconnected){clearTimeout(retryT);retryT=setTimeout(teamConnect,2000);return}
+ if(hostConn&&hostConn.open)return;
+ try{if(hostConn)hostConn.close()}catch(e){}
+ const c=hostConn=p.connect(hostPeer(S.team.code),{reliable:true});
+ c.on('open',()=>{live=true;netMsg='';liveUpdate();sendState(true)});
+ c.on('data',m=>{if(!m||m.t!=='cfg')return;S.team.board=Array.isArray(m.board)?m.board.slice(0,80):[];applyBonus(m.bonus&&typeof m.bonus==='object'?m.bonus:{});applyFbk(m.fbk&&typeof m.fbk==='object'?m.fbk:{});applyOpen(Array.isArray(m.open)?m.open:[])});
+ c.on('close',()=>{if(c!==hostConn)return;live=false;liveUpdate();clearTimeout(retryT);retryT=setTimeout(teamConnect,1500)});
+ c.on('error',()=>{});
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&bigQR){bigQR=false;render()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&NET==='p2p'&&S.mode==='team'&&!(hostConn&&hostConn.open)){clearTimeout(retryT);retryT=setTimeout(teamConnect,200)}});
+/* --- shared team helpers --- */
+function applyOpen(open){open=open.filter(x=>ST(x));const changed=JSON.stringify(open)!==JSON.stringify(S.team.open||[]);S.team.open=open;save();
+ if(changed){if(S.view==='station'&&!open.includes(S.st)){S.view='home';toast('Your teacher closed this level.')}render()}else liveUpdate()}
+function applyFbk(nf){const old=S.team.fbk||{},out={};const L=a=>(Array.isArray(a)?a:Object.values(a||{})).filter(t=>typeof t==='string').map(t=>t.slice(0,80)).slice(0,12);
+ Object.keys(nf).forEach(k=>{const f=nf[k];if(!subTitle(k).kind||!f||typeof f!=='object')return;out[k]={good:L(f.good),work:L(f.work),note:String(f.note||'').slice(0,600),at:+f.at||0}});
+ const fresh=Object.keys(out).some(k=>!old[k]||old[k].at!==out[k].at);S.team.fbk=out;save();if(fresh)toast('Your teacher sent you feedback!');liveUpdate()}
+function applyBonus(nb){const old=S.team.bonus||{};const out={};Object.keys(nb).forEach(k=>{if(subTitle(k).kind)out[k]=Math.max(0,Math.min(20,+nb[k]||0))});
+ const gained=Object.keys(out).some(k=>out[k]>(+old[k]||0));S.team.bonus=out;save();if(gained)toast('Your teacher gave you extra points!');liveUpdate()}
+function sendState(force){
+ if(S.mode!=='team')return;
+ const st={name:S.team.name,icon:+S.team.icon||0,auto:auto(B()),prog:prog(B())},subs=mySubs();
+ if(NET==='fb'){if(!fbConn)return;const R=roomRef(S.team.code);R.child('teams/'+S.team.sid).set(Object.assign(st,{online:true,at:TS()})).catch(()=>{});
+  const sj=JSON.stringify(subs);if(force||sj!==lastSubs){lastSubs=sj;const o={};subs.forEach(x=>o[x.pid]=x);R.child('subs/'+S.team.sid).set(o).catch(()=>{})}return}
+ if(!hostConn||!hostConn.open)return;
+ try{hostConn.send(Object.assign({t:'st',sid:S.team.sid,subs},st))}catch(e){}
+}
+function qrSvg(t){try{if(!t||typeof qrcode!=='function')return '';const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return ''}}
+const isOnline=sid=>NET==='fb'?!!(S.host.teams[sid]&&S.host.teams[sid].online):online.has(sid);
+function totalOf(sid){const T=S.host.teams[sid];const b=S.host.bonus[sid]||{};return (T.auto||0)+Object.values(b).reduce((a,x)=>a+(+x||0),0)}
+function boardRows(){return Object.keys(S.host.teams).map(sid=>({sid,icon:S.host.teams[sid].icon||0,name:S.host.teams[sid].name||'Team',total:totalOf(sid),prog:S.host.teams[sid].prog||{}})).sort((a,b)=>b.total-a.total)}
+
+/* ================= VIEWS ================= */
+const LOGO='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ffd23f"/><circle cx="20" cy="20" r="18" fill="none" stroke="#16263a" stroke-width="2.5"/><path d="M20 6l4 14-4 14-4-14z" fill="#ff6b6b"/><path d="M20 20l4 0-4 14-4-14z" fill="#16263a"/><circle cx="20" cy="20" r="2.6" fill="#fff"/></svg>';
+const TRAIL=`<svg class="trail" viewBox="0 0 560 120" aria-hidden="true"><path d="M30 80C90 20 150 20 190 60S290 110 330 60 440 10 530 52" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round"/>${[[30,80,'l1'],[150,32,'l2'],[255,92,'l3'],[372,40,'l4'],[530,52,'l5']].map(([x,y,c],i)=>`<g transform="translate(${x} ${y})"><circle r="${i===4?27:22}" fill="rgba(0,0,0,.18)" cy="5"/><circle r="${i===4?27:22}" fill="var(--${c})"/><text y="8" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="${i===4?24:20}" fill="#16263a">${i===4?'★':i+1}</text></g>`).join('')}</svg>`;
+const LOCK='<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.5"/></svg>';
+function rankText(){if(!live)return '';const L=S.team.board||[];const i=L.findIndex(r=>r&&r.sid===S.team.sid);return i<0?'':`${ord(i+1)} of ${L.length}`}
+function topHTML(){
+ let bar='';
+ if(S.mode==='solo') bar=`<div class="bar"><span>Practice mode</span><span id="stars">★ ${totalStars(B())}/15</span><span class="pts" id="pts">${myScore()} points</span></div>`;
+ if(S.mode==='team') bar=`<div class="bar">${icoBubble(S.team.icon)}<span>${esc(S.team.name)}</span><span class="dot${live?' on':''}" id="ldot">${live?'Connected':'Not connected'}</span><span id="rank">${esc(rankText())}</span><span class="pts" id="pts">${myScore()} points</span></div>`;
+ if(S.mode==='host') bar=`<div class="bar"><span>Teacher screen · Room ${esc(S.host.code)}</span><span class="dot${live?' on':''}" id="ldot">${live?'Connected':'Not connected'}</span></div>`;
+ return `<button class="logo" data-act="home" aria-label="Essay Quest home">${LOGO}<span>Essay Quest</span></button>${bar}`;
+}
+let pickIcon=Math.floor(Math.random()*ICONS.length);
+function startHTML(){
+ return `<section class="hero"><h1>Essay <span>Quest</span></h1><p>A B2 opinion essay adventure. Teams travel through five levels, from putting sentences in order to the boss level: a full proficiency-style essay. Win stars and points on the way!</p>${TRAIL}
+ <ol class="steps3"><li><b>1</b>The teacher opens a room</li><li><b>2</b>Teams join with the 4-letter code</li><li><b>3</b>Teams play the levels and win points</li></ol></section>
+ <div class="choices">
+  <section class="sheet"><span class="who">Students</span><h2>Join your class</h2><p class="small">Type the code on the board. One phone per team.</p><form id="joinf" autocomplete="off"><label class="f">Room code<input id="jcode" maxlength="4" placeholder="ABCD" value="${esc(QS.get('join')||'')}" required autocapitalize="characters"></label><label class="f">Team name<input id="jname" maxlength="20" placeholder="e.g. The Linkers" required></label><fieldset class="icons"><legend>Choose your team icon</legend><div>${ICONS.map((ic,i)=>`<label><input type="radio" name="jicon" value="${i}"${i===pickIcon?' checked':''} aria-label="${ic.n}"><span>${icoSVG(i)}</span></label>`).join('')}</div></fieldset><p class="err" id="jerr">${esc(joinErr)}</p><button class="btn wide" type="submit">Start the quest</button></form></section>
+  <section class="sheet"><span class="who">Students</span><h2>Practise alone</h2><p>Play all five levels at your own speed, at home or in class. Your work stays on this device.</p><button class="btn alt wide" data-act="solo">Start practising</button></section>
+  <section class="sheet"><span class="who">Teacher</span><h2>Start a class game</h2><p>Get a room code and a QR code for the board, open or close levels, follow the live race and give points and feedback for writing.</p><button class="btn ghost wide" data-act="host">Open a room</button></section>
+ </div>`;
+}
+function stationsHTML(){
+ const open=S.mode==='team'?(S.team.open||[]):ALL,box=B(),pr=prog(box),ts=totalStars(box);
+ let msg='';
+ if(S.mode==='team'){if(!live)msg=netMsg||'Connecting to your teacher…';else if(!open.length)msg='Wait: your teacher has not opened a level yet.'}
+ const who=S.mode==='team'?`<div class="me">${icoBubble(S.team.icon)}<h1>${esc(S.team.name)}</h1></div>`:`<h1>Your quest</h1>`;
+ return `<section class="qhead">${who}<div class="xp"><div class="xpbar"><i style="width:${Math.round(ts/15*100)}%"></i></div><span>★ ${ts} of 15 stars · ${myScore()} points</span></div><p class="msg" id="smsg"${msg?'':' hidden'}>${esc(msg)}</p></section>
+ <ol class="quest">${STATIONS.map((s,i)=>{const on=open.includes(s.id),d=pr[s.id],st=stars(box,s.id);return `<li class="lvl${on?'':' locked'}${s.boss?' boss':''}"><button class="lvlb" data-act="station" data-v="${s.id}"${on?'':' aria-disabled="true"'}><span class="node" style="--c:var(--${s.c})"><span class="n">${i+1}</span>${LVL_ICON[s.id]}${st===3?'<span class="ok">✓</span>':''}</span><span class="lcard"><span class="lno">Level ${i+1}${s.boss?'<span class="boss">Boss level</span>':''}</span><h3>${s.name}</h3><span class="wd">${s.wd}</span><span class="meta">${starHTML(st)}<span class="prog">${d} of ${s.n} ${s.unit} done</span>${on?`<span class="go">${d?'Continue':'Play'} →</span>`:`<span class="go lock">${LOCK} Closed</span>`}</span></span></button></li>`}).join('')}</ol>
+ <div class="row">${pending==='leave'?`<span class="confirm">${S.mode==='team'?'Leave the game? Your points stay on this phone.':'Delete all practice progress?'} <button class="btn ghost" data-act="leave" data-v="yes">Yes</button><button class="link light" data-act="cancel">No</button></span>`:`<button class="link light" data-act="leave">${S.mode==='team'?'Leave the game':'Start practice again'}</button>`}</div>`;
+}
+function howHTML(id){const s=ST(id);return `<details class="how" open><summary>How to play</summary><ol>${s.how.map(h=>`<li>${h}</li>`).join('')}</ol><p class="pts">Points: ${s.pts}</p></details>`}
+function headHTML(st,list,cur,doneFn,label){
+ return `<div class="sh"><button class="back" data-act="home">← Quest map</button><h2>Level ${STATIONS.indexOf(st)+1}: ${st.name}</h2></div>
+ <div class="items" role="group" aria-label="${label}s"><span class="lab">${label}:</span>${list.map((x,i)=>`<button class="it${i===cur?' on':''}${doneFn(x)?' done':''}" data-act="item" data-v="${i}" aria-label="${label} ${i+1}${doneFn(x)?', done':''}">${i+1}</button>`).join('')}</div>`;
+}
+const legend=`<div class="legend">${Object.keys(ROLES).map(k=>`<span class="r-${k}">${ROLES[k]}</span>`).join('')}</div>`;
+const ctxHTML=(q,reason)=>`<div class="ctx"><div class="q">${esc(q)}</div><div>This body paragraph’s reason: <b>${esc(reason)}</b></div></div>`;
+function nextBtn(i,n,what){return i<n-1?`<button class="btn" data-act="item" data-v="${i+1}">Next ${what} →</button>`:`<button class="btn" data-act="home">Back to the quest map</button>`}
+
+function orderHTML(){
+ const st=ST('order'),i=Math.min(B().at.order,ORDER.length-1),o=ORDER[i],x=ordState(o),n=o.s.length;
+ let h=headHTML(st,ORDER,i,o2=>{const r=B().res.order[o2.id];return r&&r.done},'Paragraph')+`<section class="sheet">${howHTML('order')}${ctxHTML(o.q,o.reason)}<p class="task">${x.done?'Your result:':'Put the sentences in order and label each one.'}</p><ol class="strips">`;
+ x.arr.forEach((idx,p)=>{const [role,text]=o.s[idx],lab=x.lab[idx];
+  const okR=lab===role,okP=idx===p;
+  h+=`<li class="strip${x.done?(okR&&okP?' okk':' nok'):''}${lastMoved===idx?' moved':''}"><div class="stop"><span class="num">${p+1}</span><p>${esc(text)}</p>${x.done?'':`<span class="mv"><button data-act="up" data-v="${p}" aria-label="Move sentence up"${p?'':' disabled'}>▲</button><button data-act="down" data-v="${p}" aria-label="Move sentence down"${p<n-1?'':' disabled'}>▼</button></span>`}</div>
+  ${x.done?`<div class="mark"><span class="${okP?'y':'n'}">${okP?'✓ Right place':'✗ Should be sentence '+(idx+1)}</span><span class="${okR?'y':'n'}">${okR?'✓ '+ROLES[role]:'✗ It is: '+ROLES[role]}</span></div>`:`<div class="chips"><span class="lab">Job:</span>${Object.keys(ROLES).map(k=>`<button class="chip r-${k}${lab===k?' on':''}" data-act="lab" data-v="${idx}:${k}" aria-pressed="${lab===k}">${ROLE_SHORT[k]}</button>`).join('')}</div>`}</li>`});
+ h+='</ol>';
+ if(!x.done){const left=n-Object.keys(x.lab).length;h+=`<div class="nav"><span class="small">${left?left+' sentence'+(left>1?'s':'')+' still need'+(left>1?'':'s')+' a label.':'All sentences are labelled.'}</span><button class="btn" data-act="ocheck"${left?' disabled':''}>Check my answer</button></div>`}
+ else h+=`<div class="score"><b>+${x.pts}</b><span>out of ${n*(PT.role+PT.pos)} points</span></div><h3 style="margin-top:1rem">The correct paragraph</h3><p class="para">${o.s.map(([r,t])=>`<span class="r-${r}">${esc(t)}</span>`).join(' ')}</p>${legend}<div class="nav"><span></span>${nextBtn(i,ORDER.length,'paragraph')}</div>`;
+ return h+'</section>';
+}
+function doctorHTML(){
+ const st=ST('doctor'),i=Math.min(B().at.doctor,DOC.length-1),d=DOC[i],x=docState(d),faults=d.s.map((s,j)=>s.f?j:-1).filter(j=>j>=0);
+ let h=headHTML(st,DOC,i,d2=>{const r=B().res.doctor[d2.id];return r&&r.phase==='done'},'Paragraph')+`<section class="sheet">${howHTML('doctor')}${ctxHTML(d.q,d.reason)}`;
+ if(x.phase==='diag'){
+  const n=Object.keys(x.mark).length;
+  h+=`<p class="task">Find the ${faults.length} problem sentences. Tap a sentence to diagnose it.</p><div class="dlist">`;
+  d.s.forEach((s,j)=>{const m=x.mark[j];h+=`<button class="ds${x.sel===j?' sel':''}${m?' marked':''}" data-act="dsel" data-v="${j}" aria-expanded="${x.sel===j}"><span class="num">${j+1}</span><span class="tx">${esc(s.t)}${m?`<br><span class="tag">${esc(SYM[m])}</span>`:''}</span></button>`;
+   if(x.sel===j) h+=`<div class="dpanel"><p>What is wrong with sentence ${j+1}?</p><div class="chips" style="padding-left:0">${Object.keys(SYM).map(k=>`<button class="sym${m===k?' on':''}" data-act="dmark" data-v="${j}:${k}">${esc(SYM[k])}</button>`).join('')}${m?`<button class="link" data-act="dmark" data-v="${j}:">Remove my mark</button>`:''}</div></div>`});
+  h+=`</div><div class="nav"><span class="small">You marked ${n} of ${faults.length} sentences.</span><button class="btn" data-act="dsubmit"${n?'':' disabled'}>Submit diagnosis</button></div>`;
+ }else{
+  h+=`<div class="dlist">`;
+  d.s.forEach((s,j)=>{const m=x.mark[j];if(!s.f&&!m){h+=`<div class="ds"><span class="num">${j+1}</span><span class="tx">${esc(s.t)}</span></div>`;return}
+   const healed=x.phase==='done'&&s.f;
+   const v=s.f?(m===s.f?`<span class="verdict y">✓ Right: ${esc(SYM[s.f])}</span>`:m?`<span class="verdict n">✗ You chose “${esc(SYM[m])}”. The problem is: ${esc(SYM[s.f])}</span>`:`<span class="verdict n">✗ You missed this one: ${esc(SYM[s.f])}</span>`):`<span class="verdict n">✗ This sentence was fine.</span>`;
+   h+=`<div class="ds ${s.f&&m===s.f?'right':'wrong'}"><span class="num">${j+1}</span><span class="tx">${healed?`<span class="healed">${esc(s.fix[0])}</span>`:esc(s.t)}${v}</span></div>`});
+  h+=`</div><div class="score"><b>+${x.dpts}</b><span>for your diagnosis</span></div>`;
+  const todo=faults.filter(j=>x.tp[j]==null);
+  if(x.phase==='treat'&&todo.length){const j=todo[0],s=d.s[j];
+   h+=`<div class="treat"><h3>Treatment ${faults.indexOf(j)+1} of ${faults.length}</h3><p class="sick">Sentence ${j+1}: <s>${esc(s.t)}</s></p><p class="task">Which new sentence is the best?</p><div class="opts">${x.opt[j].map(k=>`<button class="opt" data-act="treat" data-v="${j}:${k}">${esc(s.fix[k])}</button>`).join('')}</div></div>`}
+  else{
+   h+=`<div class="treat"><h3>Your treatments</h3>${faults.map(j=>{const ok=x.tp[j]===0;return `<p class="sick">Sentence ${j+1}: ${ok?'<span class="verdict y">✓ Right treatment</span>':`<span class="verdict n">✗ The best sentence was: ${esc(d.s[j].fix[0])}</span>`}</p>`}).join('')}<div class="score"><b>+${x.tpts}</b><span>for your treatments</span></div><p class="small">The green sentences above show the healed paragraph.</p></div><div class="nav"><span></span>${nextBtn(i,DOC.length,'paragraph')}</div>`}
+ }
+ return h+'</section>';
+}
+function pickHTML(){
+ const st=ST('pick'),i=Math.min(B().at.pick,PAIRS.length-1),p=PAIRS[i],x=pickState(p);
+ const AB=x.side===0?[p.strong,p.weak]:[p.weak,p.strong],strongL=x.side===0?'A':'B';
+ let h=headHTML(st,PAIRS,i,p2=>{const r=B().res.pick[p2.id];return r&&r.why!=null},'Pair')+`<section class="sheet">${howHTML('pick')}<div class="ctx"><div class="q">${esc(p.ctx)}</div><div>Job of the sentence: <b>${ROLES[p.role]}</b></div></div><p class="task">Which ${ROLES[p.role].toLowerCase()} is stronger? Tap A or B.</p><div class="pair">`;
+ ['A','B'].forEach((L,k)=>{const cls=x.choice?(L===strongL?' y':L===x.choice?' n':''):'';h+=`<button class="cand${cls}" data-act="pick" data-v="${L}"${x.choice?' aria-disabled="true"':''}><span class="ab">${L}</span>${esc(AB[k])}</button>`});
+ h+='</div>';
+ if(x.choice){h+=`<p class="verdict ${x.choice===strongL?'y':'n'}" style="font-size:1rem">${x.choice===strongL?'✓ Correct! +'+PT.pick:'✗ Not this time. '+strongL+' is stronger.'}</p>
+  <div class="why"><h3>Why is ${strongL} stronger?</h3><div class="opts">${x.wo.map(k=>{const cls=x.why==null?'':k===0?' y':k===x.why?' n':'';return `<button class="opt${cls}" data-act="why" data-v="${k}"${x.why!=null?' aria-disabled="true"':''}>${esc(p.why[k])}</button>`}).join('')}</div></div>`;
+  if(x.why!=null) h+=`<div class="score"><b>+${x.pts}</b><span>out of ${PT.pick+PT.why} points</span></div><div class="nav"><span></span>${nextBtn(i,PAIRS.length,'pair')}</div>`}
+ return h+'</section>';
+}
+/* writing tips — gentle hints, not scores */
+const SEQ={1:/^(firstly|first of all|to begin with|first|the first reason|one reason)\b/i,2:/^(secondly|second|another reason|the second reason|next)\b/i,3:/^(finally|lastly|thirdly|the final reason|the last reason|the third reason)\b/i};
+const ADD=/^(moreover|furthermore|in addition|additionally|also|what is more|besides)\b/i;
+const EXS=/^(for example|for instance)\b|\bsuch as\b/i;
+const EXP=/\b(because|this means|as a result|therefore|so|since|which|this is why|in this way|consequently|thus|lead to|leads to)\b/i;
+const PRON=/\b(i|me|my|mine|we|us|our|you|your)\b/i;
+const CONTR=/\b\w+n['’]t\b|\b\w+['’](re|ll|ve|m|d)\b|\b(it|that|there|he|she|what|who|where|here|let|how)['’]s\b|['’]cause\b/i;
+const INF=/\b(gonna|wanna|gotta|kids|stuff|awesome|super|cool|guys|loads of|okay|ok)\b/i;
+const stem=s=>new Set((String(s).toLowerCase().match(/[a-z]{4,}/g)||[]).map(w=>w.slice(0,5)));
+function hints(k,t,w){
+ const L=[],tx=t.trim(),wc=words(tx);if(!tx)return [[false,'Write one sentence in the box.']];
+ const st=WSTEPS.find(s=>s.k===k);
+ if(k==='ts'){L.push([SEQ[w.pos].test(tx),'Starts with a sequence word']);const R=stem(w.reason);L.push([[...stem(tx)].some(s=>R.has(s)),`Mentions the reason (“${w.reason}”)`])}
+ if(st.r==='sup'){L.push([!/^(for example|for instance)/i.test(tx),'A general idea, not an example']);if(k==='s2')L.push([ADD.test(tx),'Starts with an addition linker'])}
+ if(st.r==='exp') L.push([EXP.test(tx)||wc>=10,'Explains why or what happens (because / this means / as a result…)']);
+ if(st.r==='ex'){L.push([EXS.test(tx),'Signals the example (For example / For instance)']);L.push([wc>=9,'Specific enough (who, what, where?)'])}
+ L.push([!PRON.test(tx),'No I / my / we / you']);
+ L.push([!CONTR.test(tx)&&!INF.test(tx),'Formal: no short forms or slang']);
+ L.push([/^[A-Z]/.test(tx)&&/[.!?]["”’)]?$/.test(tx),'Capital letter at the start, full stop at the end']);
+ return L;
+}
+function writeHTML(){
+ const st=ST('write'),cur=B().at.write;
+ if(cur==null||!PROMPTS[cur]) return `<div class="sh"><button class="back" data-act="home">← Quest map</button><h2>Level 4: ${st.name}</h2></div><section class="sheet">${howHTML('write')}<p class="task">Choose an essay question. You will write one body paragraph of 7 sentences.</p><div class="plist">${PROMPTS.map((p,i)=>{const w=B().res.write[p.id];return `<button class="pcard" data-act="wpick" data-v="${i}"><b>${esc(p.q)}</b><span>You write body paragraph ${p.pos===3?'3 (the final one)':p.pos}. Reason: ${esc(p.reason)}</span>${statusLine(w,p.id,w&&w.t.some(Boolean))}</button>`}).join('')}</div></section>`;
+ const p=PROMPTS[cur],x=wrState(p),k=x.step,s=WSTEPS[k],t=x.t[k];
+ const starts=s.k==='ts'?STARTS.ts[p.pos]:s.k==='s2'?STARTS.sup2:STARTS[s.r];
+ return `<div class="sh"><button class="back" data-act="wlist">← All questions</button><h2>${st.name}</h2></div>
+ <section class="sheet"><div class="ctx"><div class="q">${esc(p.q)}</div><div>Thesis: ${esc(p.thesis)}</div><div>You write body paragraph ${p.pos===3?'3 (the final one)':p.pos}. Its reason: <b>${esc(p.reason)}</b></div></div>
+ <ol class="wsteps">${WSTEPS.map((w,j)=>`<li><button class="stp${j===k?' on':''}${x.t[j].trim()?' has':''}" style="--c:var(--${w.r})" data-act="wstep" data-v="${j}" aria-label="Sentence ${j+1}: ${w.name}"><i>${j+1}</i><span>${ROLE_SHORT[w.r]}</span></button></li>`).join('')}</ol>
+ <h3>Sentence ${k+1} of 7: ${s.name}</h3><p>${s.do}</p>
+ ${s.idea!=null?`<p class="idea">Need an idea? Try: ${esc(p.ideas[s.idea])}</p>`:''}
+ ${k>0&&x.t[k-1].trim()?`<p class="idea">Your previous sentence: ${esc(x.t[k-1])}</p>`:''}
+ <div class="starts"><span class="lab">Start with:</span>${starts.map(v=>`<button data-act="wins" data-v="${esc(v)}">${esc(v.trim())}</button>`).join('')}</div>
+ <textarea id="wtext" aria-label="Sentence ${k+1}: ${s.name}" placeholder="Write sentence ${k+1} here…" maxlength="300">${esc(t)}</textarea>
+ <ul class="hints" id="whints" aria-label="Tips"></ul>
+ <div class="nav"><button class="btn ghost" data-act="wprev"${k?'':' disabled'}>← Previous sentence</button><button class="btn alt" data-act="wnext"${k<6?'':' disabled'}>Next sentence →</button></div></section>
+ <section class="sheet"><h3>Your paragraph so far</h3><p class="para" id="wpara"></p>${legend}
+ <div class="row" id="wsend"></div><div id="wtfb"></div></section>`;
+}
+function statusLine(w,pid,started){
+ if(w&&w.pts){const b=(S.mode==='team'&&S.team.bonus&&S.team.bonus[pid]!=null?` · teacher gave +${S.team.bonus[pid]}`:'')+(S.mode==='team'&&S.team.fbk&&S.team.fbk[pid]?' · feedback from your teacher':'');return `<em>✓ ${S.mode==='team'?'Sent to teacher':'Finished'}${b}</em>`}
+ return started?'<em style="color:var(--warn)">In progress</em>':'';
+}
+function sendRow(pid,x,ready,needMsg){
+ const team=S.mode==='team';
+ const label=team?(x.sent?'Send the new version':'Send to my teacher'):(x.pts?'Finished ✓':'I have finished');
+ const info=team&&x.sent?`<span class="sent">✓ Sent${S.team.bonus&&S.team.bonus[pid]!=null?' · your teacher gave +'+S.team.bonus[pid]:' · waiting for your teacher’s points'}</span>`:'';
+ return `<button class="btn" data-act="send" data-v="${pid}"${ready&&!(!team&&x.pts)?'':' disabled'}>${label}</button><button class="link" data-act="copy" data-v="${pid}">Copy my text</button>${info}${ready?'':`<span class="small">${needMsg}</span>`}`;
+}
+function wRefresh(){
+ const cur=B().at.write;if(S.view!=='station'||S.st!=='write'||cur==null)return;
+ const p=PROMPTS[cur],x=wrState(p),k=x.step;
+ const hl=$('#whints');if(hl)hl.innerHTML=hints(WSTEPS[k].k,x.t[k],p).map(([ok,t])=>`<li class="${ok?'y':''}">${esc(t)}</li>`).join('');
+ const pa=$('#wpara');if(pa)pa.innerHTML=WSTEPS.map((w,j)=>x.t[j].trim()?`<span class="r-${w.r}">${esc(x.t[j].trim())}</span>`:`<span style="color:var(--muted)">[${w.name.toLowerCase()}]</span>`).join(' ');
+ const sb=$('#wsend');if(sb)sb.innerHTML=sendRow(p.id,x,x.t.every(v=>words(v)>=3),'Write all 7 sentences first.');
+ document.querySelectorAll('.stp').forEach((b,j)=>b.classList.toggle('has',!!x.t[j].trim()));
+ const tf=$('#wtfb');if(tf)tf.innerHTML=teacherFbHTML(p.id);
+}
+/* Free Writing */
+function freeHTML(){
+ const st=ST('free'),cur=B().at.free;
+ if(cur==null||!PROF[cur]) return `<div class="sh"><button class="back" data-act="home">← Quest map</button><h2>Level 5: ${st.name}</h2></div><section class="sheet">${howHTML('free')}<p class="task">Choose one topic. Each one ends with: “${PROF_ASK}”</p><div class="plist">${PROF.map((e,i)=>{const w=B().res.free[e.id];return `<button class="pcard" data-act="fpick" data-v="${i}"><span class="th">${esc(e.theme)}</span><b>${esc(e.q)}</b>${statusLine(w,e.id,w&&words(w.text)>0)}</button>`}).join('')}</div></section>`;
+ const e=PROF[cur],x=frState(e);
+ return `<div class="sh"><button class="back" data-act="flist">← All topics</button><h2>${st.name}</h2></div>
+ <section class="sheet"><div class="ctx"><div class="q">${esc(e.q)} ${PROF_ASK}</div><div>Write an opinion essay of ${ESSAY.min}–${ESSAY.max} words: an introduction with your thesis, two or three body paragraphs and a conclusion.</div></div>
+ <div class="estats"><span class="stat" id="ewc"></span><span class="stat" id="epc"></span><span class="stat"><span class="timer" id="etimer">${x.end?'':'No timer'}</span></span>${x.end?`<button class="link" data-act="ftimer" data-v="stop">Stop timer</button>`:`<button class="btn ghost" data-act="ftimer" data-v="start" style="min-height:40px;padding:.3rem .9rem">Start ${ESSAY.minutes}-minute timer</button>`}</div>
+ <div class="notes">
+  <details class="nd"><summary>Paragraph structure notes (tap to open)</summary><div class="in">${STRUCT.map(n=>`<details class="nd"><summary>${esc(n.t)}</summary><div class="in"><ol>${n.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol><p class="pattern">Pattern: ${esc(n.pat)}</p></div></details>`).join('')}</div></details>
+  <details class="nd"><summary>Linker bank (tap a linker to add it)</summary><div class="in">${LINKERS.map(l=>`<div class="lgroup"><b>${esc(l.name)}</b> <span class="u">${esc(l.use)}</span><div class="starts">${l.list.map(v=>`<button data-act="eins" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div></div>`).join('')}<p class="small">Remember: put a comma after a linker at the start of a sentence (Moreover, However, For example, …).</p></div></details>
+ </div>
+ <textarea id="etext" aria-label="Your essay" placeholder="Write your essay here. Press Enter to start a new paragraph." maxlength="4000">${esc(x.text)}</textarea>
+ <div class="lused" id="elink"></div>
+ <ul class="hints" id="ehints" aria-label="Tips"></ul>
+ <div class="row"><button class="btn alt" id="efbbtn" data-act="efb">Get feedback on my essay</button></div>
+ <div id="efb"></div>
+ <h3 style="margin-top:1.1rem">Before you send: check your essay</h3>
+ <div class="checks">${ESSAY_CHECKS.map((c,i)=>`<label><input type="checkbox" data-chk="${i}"${x.chk[i]?' checked':''}> ${esc(c)}</label>`).join('')}</div>
+ <div class="row" id="esend"></div><div id="etfb"></div></section>`;
+}
+function eRefresh(){
+ const cur=B().at.free;if(S.view!=='station'||S.st!=='free'||cur==null)return;
+ const e=PROF[cur],x=frState(e),wc=words(x.text),pc=paras(x.text);
+ const w=$('#ewc');if(w){w.textContent=`${wc} words (aim: ${ESSAY.min}–${ESSAY.max})`;w.className='stat '+(wc>=ESSAY.min&&wc<=ESSAY.max?'y':wc?'w':'')}
+ const p=$('#epc');if(p){p.textContent=`${pc} paragraph${pc===1?'':'s'} (aim: 4–5)`;p.className='stat '+(pc>=4&&pc<=5?'y':pc?'w':'')}
+ const h=$('#ehints');if(h){const L=[];if(wc){L.push([!CONTR.test(x.text)&&!INF.test(x.text),'Formal: no short forms (don’t, it’s) or slang']);L.push([pc>=4,'Separate paragraphs: press Enter between them']);L.push([/\b(for example|for instance|such as)\b/i.test(x.text),'Includes at least one example (For example / For instance)']);L.push([/\b(in conclusion|to conclude|to sum up|all in all|in summary)\b/i.test(x.text),'Has a conclusion signal (In conclusion / To sum up)'])}
+  h.innerHTML=L.map(([ok,t])=>`<li class="${ok?'y':''}">${esc(t)}</li>`).join('')}
+ const sb=$('#esend');if(sb)sb.innerHTML=sendRow(e.id,x,wc>=ESSAY.minSend,`You can send it after ${ESSAY.minSend} words.`);
+ const lk=$('#elink');if(lk)lk.innerHTML=wc?`<b>Linkers you used:</b>${LINKERS.map(l=>`<span class="${l.re.test(x.text)?'y':''}">${l.re.test(x.text)?'✓ ':''}${esc(l.name)}</span>`).join('')}`:'';
+ const fbb=$('#efbbtn');if(fbb)fbb.disabled=wc<50;
+ const fb=$('#efb');if(fb)fb.innerHTML=autoFbHTML(x);
+ const tf=$('#etfb');if(tf)tf.innerHTML=teacherFbHTML(e.id);
+ tick();
+}
+/* automatic essay feedback */
+const OPIN=/\b(i (strongly |firmly |partly |completely |totally )?(believe|think|agree|disagree)|in my (opinion|view)|from my (point of view|perspective)|to (a great|a large|some|a certain) extent|should|must|this essay (will|argues))\b/i;
+const BSTART=/^(firstly|first of all|to begin with|first|secondly|second|thirdly|third|finally|lastly|another|the (first|second|third|main|final|last|most important|other)|one (reason|advantage|disadvantage|benefit)|in addition|moreover|furthermore|on the other hand|however|some people|although|admittedly)\b/i;
+const ENDSIG=/^(in conclusion|to conclude|to sum up|all in all|in summary|overall|all things considered|taking everything into account|to summari[sz]e)\b/i;
+const uniq=a=>[...new Set(a.map(x=>x.trim()))];
+function essayFeedback(text){
+ const P=text.split(/\n+/).map(t=>t.trim()).filter(t=>words(t)>=3),wc=words(text),good=[],work=[];
+ if(wc>=ESSAY.min&&wc<=ESSAY.max)good.push(`Good length: ${wc} words.`);
+ else if(wc<ESSAY.min)work.push(`Your essay has ${wc} words. Add about ${ESSAY.min-wc} more: develop each body paragraph with an explanation and a specific example.`);
+ else work.push(`Your essay has ${wc} words. Cut about ${wc-ESSAY.max}: remove repeated ideas and keep one main idea per paragraph.`);
+ if(P.length>=4&&P.length<=5)good.push(`Clear organisation: ${P.length} paragraphs.`);
+ else if(P.length<4)work.push(`You have ${P.length} paragraph${P.length===1?'':'s'}. Use 4–5: an introduction, two or three body paragraphs and a conclusion. Press Enter between paragraphs.`);
+ else work.push(`You have ${P.length} paragraphs. Join short paragraphs so that you have 4–5.`);
+ if(P.length>=3){
+  const intro=P[0],concl=P[P.length-1],bodies=P.slice(1,-1);
+  if(OPIN.test(intro))good.push('Your introduction states your opinion.');else work.push('Make your opinion clear at the end of the introduction, e.g. “I strongly believe that …”.');
+  const nb=bodies.filter(b=>!BSTART.test(b)).length;
+  if(!nb)good.push('Each body paragraph starts with a linker and a topic sentence.');else work.push(`${nb} body paragraph${nb>1?'s do':' does'} not start with a linker. Begin with Firstly, / Secondly, / Finally, + the main reason.`);
+  const ne=bodies.filter(b=>!/\b(for example|for instance|such as|a good example)\b/i.test(b)).length;
+  if(!ne)good.push('You support your body paragraphs with examples.');else work.push(`${ne} body paragraph${ne>1?'s have':' has'} no example. Add one with For example, / For instance, (who? what? where?).`);
+  if(ENDSIG.test(concl))good.push('Your conclusion starts with a clear signal.');else work.push('Start your conclusion with In conclusion, / To sum up, and give your opinion again in different words.');
+ }
+ const used=LINKERS.filter(l=>l.re.test(text)),miss=LINKERS.filter(l=>!l.re.test(text));
+ if(used.length>=5)good.push(`Good range of linkers: ${used.length} of ${LINKERS.length} types.`);
+ else work.push(`Use more types of linkers. Missing: ${miss.map(l=>`${l.name.toLowerCase()} (${l.list.slice(0,2).join(' / ')})`).join('; ')}.`);
+ const nc=uniq((text.match(/(?:^|[.!?]\s+|\n\s*)(Moreover|Furthermore|However|In addition|For example|For instance|As a result|Therefore|Consequently|In conclusion|To sum up|Firstly|Secondly|Thirdly|Finally|Lastly|Nevertheless|On the other hand|To begin with|All in all)(?=\s)(?!,)/g)||[]).map(m=>m.replace(/^[\s.!?]+/,'')));
+ if(nc.length)work.push(`Put a comma after these linkers: ${nc.slice(0,4).map(w=>w+',').join(' ')}`);else if(used.length)good.push('You use commas correctly after your linkers.');
+ const sf=uniq(text.match(new RegExp(CONTR.source,'gi'))||[]),inf=uniq(text.match(new RegExp(INF.source,'gi'))||[]),you=/\b(you|your)\b/i.test(text);
+ if(sf.length)work.push(`Use full forms, not short forms: ${sf.slice(0,3).join(', ')}.`);
+ if(inf.length)work.push(`Avoid informal words: ${inf.slice(0,3).join(', ')}.`);
+ if(you)work.push('Avoid “you / your” in an academic essay. Use people, students or individuals instead.');
+ if(!sf.length&&!inf.length&&!you)good.push('Your style is formal and academic.');
+ const ss=(text.match(/[^.!?\n]+[.!?]/g)||[]).map(t=>t.trim().toLowerCase()).filter(t=>words(t)>=4),dup=ss.length-new Set(ss).size;
+ if(dup)work.push(`${dup} sentence${dup>1?'s are':' is'} repeated. Every sentence should add something new.`);
+ return {good,work};
+}
+function autoFbHTML(x){
+ if(!x.fb)return '';const f=x.fb.res,stale=x.fb.text!==x.text.trim();
+ return `<section class="fbk" aria-live="polite"><h3>Feedback on your essay</h3><p class="small">An automatic check of structure, linkers and style. Grammar and ideas are checked by your teacher.</p>${stale?'<p class="stale">You changed your essay after this feedback. Press “Get feedback on my essay” again.</p>':''}<div class="fbcols"><div><h4>What you did well (${f.good.length})</h4><ul class="good">${f.good.map(t=>`<li>${esc(t)}</li>`).join('')||'<li>Keep going!</li>'}</ul></div><div><h4>What to improve (${f.work.length})</h4><ul class="work">${f.work.map(t=>`<li>${esc(t)}</li>`).join('')||'<li>Nothing — great work! Read it once more for grammar.</li>'}</ul></div></div></section>`;
+}
+function teacherFbHTML(pid){
+ if(S.mode!=='team')return '';const f=(S.team.fbk||{})[pid];if(!f)return '';
+ return `<section class="tfbk"><h3>Feedback from your teacher</h3>${f.good.length?`<h4>Well done</h4><ul class="good">${f.good.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}${f.work.length?`<h4>Work on</h4><ul class="work">${f.work.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}${f.note?`<p class="tnote">${esc(f.note)}</p>`:''}${S.team.bonus&&S.team.bonus[pid]!=null?`<p><b>Extra points: +${S.team.bonus[pid]}</b></p>`:''}</section>`;
+}
+let tickI=null;
+function tick(){
+ const el=$('#etimer');clearInterval(tickI);if(!el)return;
+ const cur=B().at.free;if(cur==null)return;const x=frState(PROF[cur]);if(!x.end){el.textContent='No timer';el.classList.remove('low');return}
+ const f=()=>{const left=Math.max(0,x.end-Date.now()),m=Math.floor(left/6e4),s=Math.floor(left%6e4/1e3);const t=$('#etimer');if(!t){clearInterval(tickI);return}t.textContent=left?`${m}:${String(s).padStart(2,'0')} left`:'Time is up!';t.classList.toggle('low',left<5*6e4)};
+ f();tickI=setInterval(f,1000);
+}
+/* Teacher */
+function allSubs(){const subs=[];Object.keys(S.host.teams).forEach(sid=>{const T=S.host.teams[sid];Object.keys(T.subs||{}).forEach(pid=>subs.push(Object.assign({sid,pid,name:T.name||'Team'},T.subs[pid])))});return subs}
+function siteForm(){return `<form id="sitef" class="sitef" autocomplete="off"><p class="small">To show a QR code, paste the web address of this activity (for example, your GitHub Pages link).</p><label class="f">Activity link<input id="siteu" inputmode="url" placeholder="https://yourname.github.io/essay-quest/" value="${esc(S.site||SITE_URL||'')}"></label><p class="err">${esc(siteErr)}</p><button class="btn wide" type="submit">Show the QR code</button></form>`}
+function bigQRHTML(){const u=joinURL();if(!bigQR||!u)return '';return `<div class="bigqr" role="dialog" aria-modal="true" aria-label="QR code to join"><div class="in"><h2>Scan to join</h2><div class="qr">${qrSvg(u)}</div><div class="small">Room code</div><div class="code">${esc(S.host.code)}</div><p class="jurl">${esc(u)}</p><button class="btn" data-act="closeqr">Close</button></div></div>`}
+function hostHTML(){
+ const H=S.host,u=joinURL(),subs=allSubs();
+ return `<div class="hgrid"><section class="sheet" style="text-align:center"><h3><span class="stepno">1</span>Show this on the board</h3><div class="code">${esc(H.code)}</div>${u&&!siteEdit?`<button class="qrbtn" data-act="bigqr" aria-label="Show the QR code full screen"><div class="qr">${qrSvg(u)}</div></button><p class="jurl">${esc(u)}</p><button class="btn alt" data-act="bigqr" style="margin-top:.6rem">Show QR full screen</button>${onWeb()?'':'<br><button class="link" data-act="site">Change the activity link</button>'}`:siteForm()}<p class="small">Students scan the QR code, or open the activity link, tap “Join your class” and type the code.</p></section>
+ <div><section class="sheet"><h3><span class="stepno">2</span>Open the levels you want</h3><p class="small">Tap a level to open or close it for every team.</p><div class="toggles">${STATIONS.map((s,i)=>{const on=H.open.includes(s.id);return `<button class="tg${on?' on':''}" data-act="tg" data-v="${s.id}" aria-pressed="${on}"><span>${i+1}. ${s.name}</span><span class="st">${on?'Open':'Closed'}</span></button>`}).join('')}</div></section>
+ <h3 class="h3w"><span class="stepno">3</span>Follow the race</h3>
+ <div class="tabs"><button class="tab${H.tab!=='wall'?' on':''}" data-act="htab" data-v="board">Live race</button><button class="tab${H.tab==='wall'?' on':''}" data-act="htab" data-v="wall">Writing to mark<em id="nsub">${subs.length}</em></button></div>
+ <div id="hbody">${H.tab==='wall'?wallHTML(subs):boardHTML()}</div></div></div>
+ ${NET==='p2p'?'<p class="note">Direct connection mode. If teams cannot connect on the school wifi, set up Firebase (see the guide).</p>':''}
+ ${bigQRHTML()}<div class="row">${pending==='close'?`<span class="confirm">Close the room? The scores and writing will be deleted. <button class="btn ghost" data-act="close" data-v="yes">Yes, close</button><button class="link light" data-act="cancel">No</button></span>`:`<button class="link light" data-act="close">Close the room</button>`}</div>`;
+}
+function boardHTML(){
+ const L=boardRows();
+ if(!L.length) return `<div class="board">${[1,2,3].map(i=>`<div class="br empty"><span class="rk">${i}</span><span class="pr">${i===1?esc(live?'Waiting for teams to join…':netMsg||'Opening the room…'):'—'}</span><span class="tot">0</span></div>`).join('')}</div>`;
+ const max=Math.max(1,...L.map(r=>r.total));
+ return `<div class="board">${L.map((r,i)=>{const on=isOnline(r.sid);return `<div class="br${i<3&&r.total?' top'+(i+1):''}${on?'':' off'}"><span class="rk">${i+1}</span>${icoBubble(r.icon)}<div><div class="nm">${esc(r.name)}</div><div class="track"><i style="width:${Math.max(3,Math.round(r.total/max*100))}%"></i></div><div class="pr">Levels: 1 → ${+r.prog.order||0}/${ORDER.length} · 2 → ${+r.prog.doctor||0}/${DOC.length} · 3 → ${+r.prog.pick||0}/${PAIRS.length} · 4 → ${+r.prog.write||0} · 5 → ${+r.prog.free||0}${on?'':' · not connected'}</div></div><span class="tot">${r.total}</span></div>`}).join('')}</div>`;
+}
+function wallHTML(subs){
+ if(!subs.length) return '<p class="sheet">Paragraphs and essays appear here when a team sends them from Level 4 or Level 5.</p>';
+ subs.sort((a,b)=>b.at-a.at);
+ return `<div class="wall">${subs.map(s=>{const t=subTitle(s.pid),b=(S.host.bonus[s.sid]||{})[s.pid];return `<article class="wcard"><header>${icoBubble((S.host.teams[s.sid]||{}).icon)}<b>${esc(s.name)}</b><span class="kind${s.kind==='essay'?' essay':''}">${t.kind}</span><span>${esc(t.title)} · ${esc(t.extra)}${s.kind==='essay'?' · '+words(s.text)+' words':''}${s.edited?' · new version':''}</span></header><p class="para">${esc(s.text)}</p><div class="aw"><span class="small">Give extra points:</span>${BONUS.map(v=>`<button class="${b===v?'on':''}" data-act="award" data-v="${esc(s.sid)}|${s.pid}|${v}" aria-pressed="${b===v}">+${v}</button>`).join('')}</div>${tfHTML(s)}</article>`}).join('')}</div>`;
+}
+function fdraft(sid,pid){const H=S.host;H.fd=H.fd||{};const k=sid+'|'+pid;if(!H.fd[k]){const f=((H.fbk||{})[sid]||{})[pid];H.fd[k]=f?{good:f.good.slice(),work:f.work.slice(),note:f.note||''}:{good:[],work:[],note:''}}return H.fd[k]}
+function tfHTML(s){
+ const d=fdraft(s.sid,s.pid),sent=((S.host.fbk||{})[s.sid]||{})[s.pid],k=esc(s.sid)+'|'+s.pid;
+ const same=sent&&JSON.stringify([sent.good,sent.work,sent.note||''])===JSON.stringify([d.good,d.work,d.note||'']);
+ const chip=(t,i,g)=>{const on=(g?d.good:d.work).includes(t);return `<button class="tfc ${g?'g':'w'}${on?' on':''}" data-act="tfb" data-v="${k}|${g?'g':'w'}|${i}" aria-pressed="${on}">${esc(t)}</button>`};
+ return `<div class="tf"><b>Feedback for the team</b><div class="tfrow"><span class="lab">Well done:</span>${TFB_GOOD.map((t,i)=>chip(t,i,1)).join('')}</div><div class="tfrow"><span class="lab">Work on:</span>${TFB_WORK.map((t,i)=>chip(t,i,0)).join('')}</div><textarea class="tcom" data-k="${k}" maxlength="600" placeholder="Your comment (optional)" aria-label="Comment for ${esc(s.name)}">${esc(d.note)}</textarea><div class="row" style="margin-top:.5rem"><button class="btn" data-act="tfbsend" data-v="${k}"${d.good.length||d.work.length||d.note.trim()?'':' disabled'}>${sent?'Send updated feedback':'Send feedback'}</button>${sent?(same?'<span class="sent">✓ Feedback sent</span>':'<span class="small">You have changes that are not sent yet.</span>'):''}</div></div>`;
+}
+function liveUpdate(){
+ const d=$('#ldot');if(d){d.classList.toggle('on',live);d.textContent=live?'Connected':'Not connected'}
+ const r=$('#rank');if(r&&S.mode==='team')r.textContent=rankText();
+ const p=$('#pts');if(p)p.textContent=myScore()+' points';
+ if(S.mode==='host'){const hb=$('#hbody'),ae=document.activeElement;if(hb){if(S.host.tab==='wall'&&ae&&ae.classList&&ae.classList.contains('tcom'))wallDirty=true;else hb.innerHTML=S.host.tab==='wall'?wallHTML(allSubs()):boardHTML()}const n=$('#nsub');if(n)n.textContent=allSubs().length}
+ if(S.mode==='team'&&S.view==='home'){const m=$('#smsg');if(m){const open=S.team.open||[];const msg=!live?(netMsg||'Connecting to your teacher…'):!open.length?'Wait: your teacher has not opened a level yet.':'';m.hidden=!msg;m.textContent=msg}}
+ if(S.view==='station'&&S.st==='write')wRefresh();
+ if(S.view==='station'&&S.st==='free'){const sb=$('#esend');const cur=B().at.free;if(sb&&cur!=null){const x=frState(PROF[cur]);sb.innerHTML=sendRow(PROF[cur].id,x,words(x.text)>=ESSAY.minSend,`You can send it after ${ESSAY.minSend} words.`);const tf=$('#etfb');if(tf)tf.innerHTML=teacherFbHTML(PROF[cur].id)}}
+}
+function render(){
+ if(!S.mode)S.view='home';
+ if(S.view==='station'&&S.mode==='team'&&!(S.team.open||[]).includes(S.st))S.view='home';
+ if(!starMemo&&(S.mode==='team'||S.mode==='solo'))starMemo=STATIONS.map(x=>stars(B(),x.id));
+ if(!S.mode)starMemo=null;
+ $('#top').innerHTML=topHTML();
+ let h;
+ if(!S.mode) h=startHTML();
+ else if(S.mode==='host') h=hostHTML();
+ else if(S.view==='station') h={order:orderHTML,doctor:doctorHTML,pick:pickHTML,write:writeHTML,free:freeHTML}[S.st]();
+ else h=stationsHTML();
+ clearInterval(tickI);
+ $('#app').innerHTML=h;lastMoved=null;
+ if(S.view==='station'&&S.st==='write')wRefresh();
+ if(S.view==='station'&&S.st==='free')eRefresh();
+ save();
+}
+let starMemo=null;
+function scored(){const p=$('#pts');if(p)p.textContent=myScore()+' points';const sEl=$('#stars');if(sEl)sEl.textContent='★ '+totalStars(B())+'/15';
+ const now=STATIONS.map(x=>stars(B(),x.id));if(starMemo){now.forEach((n,i)=>{if(n===3&&starMemo[i]<3)setTimeout(()=>win(`Level ${i+1} complete: ★★★`),900)})}starMemo=now;sendState()}
+
+/* ================= EVENTS ================= */
+document.addEventListener('submit',e=>{
+ if(e.target.id==='sitef'){e.preventDefault();const u=String($('#siteu').value||'').trim();if(!/^https?:\/\/[^\s]+$/i.test(u)){siteErr='Paste a full link that starts with https://';render();return}S.site=u;siteErr='';siteEdit=false;render();return}
+ if(e.target.id!=='joinf')return;e.preventDefault();
+ const code=String($('#jcode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,''),name=clean($('#jname').value);
+ if(code.length!==4){joinErr='The room code has 4 letters or numbers.';render();return}
+ if(!name){joinErr='Please type a team name.';render();return}
+ joinErr='';
+ const ic=+((document.querySelector('input[name=jicon]:checked')||{}).value||0);
+ if(!S.team||S.team.code!==code) S.team=Object.assign(blankBox(),{code,name,icon:ic,sid:uid(),open:[],board:[],bonus:{}});else{S.team.name=name;S.team.icon=ic}
+ S.mode='team';S.view='home';render();scrollTo(0,0);connect();
+});
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
+ if(el.getAttribute('aria-disabled')==='true'){if(el.dataset.act==='station')toast('This level is closed. Wait for your teacher to open it.');return}
+ const a=el.dataset.act,v=el.dataset.v??'';
+ if(!['leave','close','cancel'].includes(a))pending=null;
+ let top=false;
+ switch(a){
+  case 'home': if(S.mode&&S.mode!=='host'){S.view='home';top=true}else if(!S.mode)top=true;break;
+  case 'solo': S.mode='solo';S.view='home';top=true;break;
+  case 'host': S.mode='host';S.host={code:newCode(),open:ALL.slice(),teams:{},bonus:{},tab:'board',claimed:false};render();connect();return;
+  case 'leave': if(v==='yes'){if(S.mode==='team'){if(NET==='fb'&&fbConn){try{roomRef(S.team.code).child('teams/'+S.team.sid).update({online:false})}catch(x){}}netReset();S.team=null;S.mode=null}else{S.solo=blankBox()}pending=null;S.view='home'}else pending='leave';break;
+  case 'close': if(v==='yes'){if(NET==='fb'){try{roomRef(S.host.code).remove()}catch(x){}}netReset();S.host=null;S.mode=null;pending=null}else pending='close';break;
+  case 'cancel': pending=null;break;
+  case 'station': S.st=v;S.view='station';top=true;break;
+  case 'item': B().at[S.st]=+v;top=true;break;
+  /* order */
+  case 'up':case 'down':{const o=ORDER[B().at.order],x=ordState(o),p=+v,q=a==='up'?p-1:p+1;if(x.done||q<0||q>=x.arr.length)return;[x.arr[p],x.arr[q]]=[x.arr[q],x.arr[p]];lastMoved=x.arr[q];break}
+  case 'lab':{const o=ORDER[B().at.order],x=ordState(o),[idx,k]=v.split(':');if(x.done)return;x.lab[idx]=k;break}
+  case 'ocheck':{const o=ORDER[B().at.order],x=ordState(o);if(x.done)return;let pts=0;x.arr.forEach((idx,p)=>{if(x.lab[idx]===o.s[idx][0])pts+=PT.role;if(idx===p)pts+=PT.pos});x.done=true;x.pts=pts;if(pts>=24)win(`Brilliant! +${pts} points`);else toast(`+${pts} points`);render();scored();return}
+  /* doctor */
+  case 'dsel':{const x=docState(DOC[B().at.doctor]);x.sel=x.sel===+v?null:+v;break}
+  case 'dmark':{const x=docState(DOC[B().at.doctor]),[j,k]=v.split(':');if(x.phase!=='diag')return;if(k)x.mark[j]=k;else delete x.mark[j];x.sel=null;break}
+  case 'dsubmit':{const d=DOC[B().at.doctor],x=docState(d);if(x.phase!=='diag')return;let p=0;d.s.forEach((s,j)=>{const m=x.mark[j];if(s.f){if(m===s.f)p+=PT.dxRight;else if(m)p+=PT.dxHalf}else if(m)p+=PT.dxWrong});x.dpts=Math.max(0,p);x.phase='treat';x.sel=null;if(d.s.every((t,j)=>(t.f||null)===(x.mark[j]||null)))win(`Perfect diagnosis! +${x.dpts}`);else toast(`+${x.dpts} points`);render();scored();return}
+  case 'treat':{const d=DOC[B().at.doctor],x=docState(d),[j,k]=v.split(':').map(Number);if(x.phase!=='treat'||x.tp[j]!=null)return;x.tp[j]=k;if(k===0){x.tpts+=PT.treat;toast(`+${PT.treat} points`)}else toast('Not the best treatment.');if(d.s.every((s,i)=>!s.f||x.tp[i]!=null))x.phase='done';render();scored();return}
+  /* pick */
+  case 'pick':{const p=PAIRS[B().at.pick],x=pickState(p);if(x.choice)return;x.choice=v;const strongL=x.side===0?'A':'B';if(v===strongL)x.pts+=PT.pick;render();scored();return}
+  case 'why':{const p=PAIRS[B().at.pick],x=pickState(p);if(!x.choice||x.why!=null)return;x.why=+v;if(+v===0)x.pts+=PT.why;if(x.pts===PT.pick+PT.why)win(`Spot on! +${x.pts} points`);else toast(`+${x.pts} points`);render();scored();return}
+  /* write */
+  case 'wpick': B().at.write=+v;top=true;break;
+  case 'wlist': B().at.write=null;top=true;break;
+  case 'wstep':case 'wprev':case 'wnext':{const x=wrState(PROMPTS[B().at.write]);x.step=a==='wstep'?+v:a==='wprev'?Math.max(0,x.step-1):Math.min(6,x.step+1);render();const ta=$('#wtext');if(ta){ta.focus({preventScroll:true});ta.setSelectionRange(ta.value.length,ta.value.length)}return}
+  case 'wins':{const ta=$('#wtext');if(!ta)return;const s=ta.selectionStart??ta.value.length,en=ta.selectionEnd??s;let before=ta.value.slice(0,s),after=ta.value.slice(en);let val=v;if(before&&!/\s$/.test(before))val=' '+val.charAt(0).toLowerCase()+val.slice(1);
+   if(!before&&/^[A-Z][a-z]/.test(after)&&!/^I\b/.test(after))after=after[0].toLowerCase()+after.slice(1);
+   ta.value=before+val+after;const pos=(before+val).length;ta.focus();ta.setSelectionRange(pos,pos);ta.dispatchEvent(new Event('input',{bubbles:true}));return}
+  /* free writing */
+  case 'fpick': B().at.free=+v;top=true;break;
+  case 'flist': B().at.free=null;top=true;break;
+  case 'eins':{const ta=$('#etext');if(!ta)return;const s0=ta.selectionStart??ta.value.length,en=ta.selectionEnd??s0;let before=ta.value.slice(0,s0),after=ta.value.slice(en),val=v;
+   const prev=before.replace(/\s+$/,'');if(prev&&!/[.!?]$/.test(prev)&&!/\n\s*$/.test(before))val=val.charAt(0).toLowerCase()+val.slice(1);
+   if(before&&!/\s$/.test(before))val=' '+val;if(!/^\s/.test(after))val+=' ';
+   ta.value=before+val+after;const pos=(before+val).length;ta.focus();ta.setSelectionRange(pos,pos);ta.dispatchEvent(new Event('input',{bubbles:true}));return}
+  case 'efb':{const x=frState(PROF[B().at.free]);if(words(x.text)<50)return;x.fb={text:x.text.trim(),res:essayFeedback(x.text),at:Date.now()};save();eRefresh();const f=$('#efb');if(f)f.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
+  case 'ftimer':{const x=frState(PROF[B().at.free]);x.end=v==='start'?Date.now()+ESSAY.minutes*6e4:0;break}
+  /* sending writing (station 4 and 5) */
+  case 'send':{const isE=v.startsWith('e'),x=isE?frState(PROF.find(e=>e.id===v)):wrState(PROMPTS.find(p=>p.id===v));
+   const ready=isE?words(x.text)>=ESSAY.minSend:x.t.every(t=>words(t)>=3);if(!ready)return;
+   if(!x.pts){x.pts=isE?PT.essay:PT.write;win(`${isE?'Essay':'Paragraph'} ${S.mode==='team'?'sent':'finished'}! +${x.pts} points`)}else if(S.mode==='team')toast('The new version was sent.');
+   if(S.mode==='team'){x.sent=Date.now();if(!live)toast('Saved. It will be sent when you are connected again.')}
+   if(isE&&(!x.fb||x.fb.text!==x.text.trim()))x.fb={text:x.text.trim(),res:essayFeedback(x.text),at:Date.now()};
+   save();isE?eRefresh():wRefresh();scored();return}
+  case 'copy':{const isE=v.startsWith('e');const t=isE?frState(PROF.find(e=>e.id===v)).text:wrState(PROMPTS.find(p=>p.id===v)).t.map(s=>s.trim()).filter(Boolean).join(' ');copy(t);return}
+  /* teacher */
+  case 'tg':{const o=S.host.open,i=o.indexOf(v);if(i>=0)o.splice(i,1);else o.push(v);S.host.open=ALL.filter(id=>o.includes(id));if(NET==='fb'){try{roomRef(S.host.code).child('cfg').update({open:S.host.open})}catch(x){}}else broadcast();break}
+  case 'htab': S.host.tab=v;break;
+  case 'tfb':{const [sid,pid,g,i]=v.split('|'),d=fdraft(sid,pid),arr=g==='g'?d.good:d.work,t=(g==='g'?TFB_GOOD:TFB_WORK)[+i];if(!t)return;const j=arr.indexOf(t);if(j>=0)arr.splice(j,1);else arr.push(t);save();liveUpdate();return}
+  case 'tfbsend':{const [sid,pid]=v.split('|');if(!S.host.teams[sid])return;const d=fdraft(sid,pid),f={good:d.good.slice(),work:d.work.slice(),note:d.note.trim(),at:Date.now()};
+   S.host.fbk=S.host.fbk||{};(S.host.fbk[sid]||(S.host.fbk[sid]={}))[pid]=f;d.note=f.note;save();
+   if(NET==='fb'){try{roomRef(S.host.code).child('fbk/'+sid+'/'+pid).set(f)}catch(x){}}else broadcast();toast('Feedback sent.');wallDirty=false;liveUpdate();return}
+  case 'bigqr': bigQR=true;break;
+  case 'closeqr': bigQR=false;break;
+  case 'site': siteEdit=true;siteErr='';break;
+  case 'award':{const [sid,pid,pts]=v.split('|');if(!S.host.teams[sid])return;const b=S.host.bonus[sid]||(S.host.bonus[sid]={});b[pid]=+pts;save();
+   if(NET==='fb'){try{roomRef(S.host.code).child('bonus/'+sid+'/'+pid).set(+pts)}catch(x){}}broadcast();liveUpdate();return}
+  default: return;
+ }
+ render();if(top)scrollTo(0,0);
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='wtext'){const x=wrState(PROMPTS[B().at.write]);x.t[x.step]=e.target.value.replace(/\s*\n\s*/g,' ').slice(0,300);save();wRefresh()}
+ if(e.target.id==='etext'){const x=frState(PROF[B().at.free]);x.text=e.target.value.slice(0,4000);save();eRefresh()}
+});
+document.addEventListener('input',e=>{if(!e.target.classList||!e.target.classList.contains('tcom'))return;const [sid,pid]=e.target.dataset.k.split('|');fdraft(sid,pid).note=e.target.value.slice(0,600);save();
+ const row=e.target.nextElementSibling;const b=row&&row.querySelector('[data-act="tfbsend"]');if(b){const d=fdraft(sid,pid);b.disabled=!(d.good.length||d.work.length||d.note.trim())}});
+document.addEventListener('focusout',e=>{if(e.target.classList&&e.target.classList.contains('tcom')&&wallDirty){const rt=e.relatedTarget;if(rt&&rt.closest&&rt.closest('#hbody'))return;wallDirty=false;liveUpdate()}});
+document.addEventListener('change',e=>{const i=e.target.dataset&&e.target.dataset.chk;if(i==null)return;const x=frState(PROF[B().at.free]);x.chk[i]=e.target.checked;save()});
+function copy(t){
+ const ok=()=>toast('Copied.');
+ const fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();let r=false;try{r=document.execCommand('copy')}catch(e){}ta.remove();toast(r?'Copied.':'Select the text and copy it yourself.')};
+ try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}
+}
+
+/* start */
+if(QS.get('join')&&S.mode!=='host'&&!(S.mode==='team'&&S.team&&S.team.code===QS.get('join').toUpperCase())){S.mode=null}
+if(S.mode==='team'||S.mode==='solo')starMemo=STATIONS.map(x=>stars(B(),x.id));
+render();
+if(S.mode==='team'||S.mode==='host')connect();
+}
+</script>
+</body>
+</html>
