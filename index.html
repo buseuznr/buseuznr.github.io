@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Prep Activities</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly classroom library — bright, quick to scan, one tap to play
+   IDEA: a shelf of game boxes, sorted into four coloured skills
+   PICTURE: big colourful game cards with their own emblem; four skill tiles act as filters
+   COLOUR and TYPE: warm white ground, ink text; Writing coral, Grammar teal, Vocabulary sun-yellow, Speaking blue; Baloo 2 titles, Lexend text
+   LAYOUT: one column up to 1100px; skill tiles in a row, then one section per skill with a card grid */
+:root{color-scheme:light;--bg:#fbfaf6;--ink:#1b2433;--muted:#5d6676;--line:#e7e4da;
+ --writing:#ff6b6b;--grammar:#0d7480;--vocabulary:#f2b705;--speaking:#3f6fd8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--speaking);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 4rem}
+header.hero{padding:2.2rem 0 1rem;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:end}
+@media(max-width:640px){header.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(2.6rem,8vw,4.4rem)}
+.hero h1 span{background:linear-gradient(transparent 62%,#ffd23f 62%)}
+.hero p{margin:.6rem 0 0;font-size:1.08rem;color:var(--muted);max-width:40rem}
+.count{font-weight:700;color:var(--muted);font-size:.95rem}
+.skills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin:1rem 0 .6rem}
+@media(max-width:720px){.skills{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.skill{border:0;border-radius:18px;padding:.9rem 1rem;text-align:left;color:#fff;background:var(--c);box-shadow:0 5px 0 rgba(0,0,0,.15);display:grid;gap:.15rem;min-height:96px;cursor:pointer;text-decoration:none;position:relative;overflow:hidden}
+.skill.voc{color:var(--ink)}
+.skill b{font:800 1.5rem/1 'Baloo 2',sans-serif}
+.skill span{font-size:.88rem;font-weight:600;opacity:.92}
+.skill svg{position:absolute;right:-8px;bottom:-10px;width:70px;height:70px;opacity:.25}
+.skill[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:2px}
+.all{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:.3rem 1rem;font-weight:700;min-height:44px;cursor:pointer}
+.all[aria-pressed=true]{background:var(--ink);color:#fff}
+section.cat{margin-top:2rem}
+.cathead{display:flex;align-items:center;gap:.6rem;border-bottom:3px solid var(--c);padding-bottom:.4rem}
+.cathead h2{font-size:clamp(1.7rem,4vw,2.2rem)}
+.cathead i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.cathead small{margin-left:auto;color:var(--muted);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:1rem;margin-top:1rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;display:grid;grid-template-rows:auto 1fr;box-shadow:0 6px 0 rgba(0,0,0,.06)}
+.art{height:150px;display:grid;place-items:center;background:var(--bgc)}
+.art svg{width:96px;height:96px}
+.body{padding:1rem 1.1rem 1.1rem;display:grid;gap:.4rem;align-content:start}
+.body h3{font-size:1.5rem}
+.body p{margin:0;color:var(--muted);font-size:.95rem}
+.tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.2rem}
+.tags span{font-size:.78rem;font-weight:700;border-radius:999px;padding:.05rem .6rem;background:#f1efe8}
+.play{margin-top:.6rem;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;text-decoration:none;font-weight:700;background:var(--c);color:#fff;border-radius:12px;min-height:48px;padding:.5rem 1rem;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.play.voc{color:var(--ink)}
+.empty{border:2px dashed var(--line);border-radius:20px;padding:1.2rem;color:var(--muted);text-align:center;font-weight:600;display:grid;justify-items:center;gap:.3rem}
+.empty svg{width:56px;height:56px}
+.empty p{margin:0}
+footer{margin-top:3rem;color:var(--muted);font-size:.85rem;text-align:center}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-3px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="hero"><div><h1>English Prep <span>Activities</span></h1><p>Interactive games and practice for English prep students. Choose a skill, then tap <b>Play</b>. Most games work live in class with a room code, or on your own at home.</p></div><div class="count" id="count"></div></header>
+ <nav aria-label="Skills"><div class="row"><button class="all" id="allbtn" aria-pressed="true">All skills</button></div><div class="skills" id="skills"></div></nav>
+ <main id="list"></main>
+ <footer>English Prep Activities</footer>
+</div>
+<script>
+{
+/* ================= ADD YOUR ACTIVITIES HERE =================
+   Each activity: title, cat (writing / grammar / vocabulary / speaking), url (folder of the game),
+   text (one or two sentences), tags (level, mode…), art (one of the pictures below). New ones appear on the page automatically. */
+const ACTIVITIES=[
+ {title:'Essay Quest',cat:'writing',url:'writing/essay-quest/',art:'quest',text:'A five-level adventure for B2 opinion essays: order sentences, treat a sick paragraph, choose the stronger sentence, build a paragraph and write a proficiency-style essay.',tags:['B2','Opinion essay','Live class game','Practice alone']},
+ {title:'Escape the Time Lab',cat:'grammar',url:'grammar/time-lab/',art:'lab',text:'A live escape game for if conditionals. Teams open five locked rooms, one for each type, before the clock runs out.',tags:['B1–B2','Conditionals Type 0–3','Live class game','Practice alone']}
+];
+const CATS=[
+ {id:'writing',name:'Writing',sub:'Paragraphs and essays',c:'var(--writing)',bg:'#fff0f0'},
+ {id:'grammar',name:'Grammar',sub:'Structures in context',c:'var(--grammar)',bg:'#e6f4f5'},
+ {id:'vocabulary',name:'Vocabulary',sub:'Words and collocations',c:'var(--vocabulary)',bg:'#fff7d6'},
+ {id:'speaking',name:'Speaking',sub:'Talk, discuss, present',c:'var(--speaking)',bg:'#eaf0ff'}
+];
+const ART={
+ quest:'<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M10 70C26 40 40 40 50 56S74 70 86 34" fill="none" stroke="#1b2433" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/><circle cx="10" cy="70" r="9" fill="#ffd23f" stroke="#1b2433" stroke-width="3"/><circle cx="50" cy="56" r="9" fill="#5ec2ff" stroke="#1b2433" stroke-width="3"/><circle cx="86" cy="34" r="11" fill="#ff9f1c" stroke="#1b2433" stroke-width="3"/><path d="M86 27l2.2 4.6 5 .6-3.7 3.4 1 5-4.5-2.5-4.5 2.5 1-5-3.7-3.4 5-.6z" fill="#1b2433"/></svg>',
+ lab:'<svg viewBox="0 0 96 96" aria-hidden="true"><rect x="22" y="14" width="44" height="72" rx="6" fill="#173f39" stroke="#0b1d1a" stroke-width="3"/><circle cx="58" cy="54" r="3.5" fill="#f0883e"/><rect x="70" y="36" width="18" height="30" rx="4" fill="#0b1d1a" stroke="#7ee0b5" stroke-width="2.5"/><g fill="#20524a"><rect x="74" y="44" width="4" height="4"/><rect x="80" y="44" width="4" height="4"/><rect x="74" y="51" width="4" height="4"/><rect x="80" y="51" width="4" height="4"/></g><circle cx="44" cy="14" r="11" fill="#fbfaf6" stroke="#f0883e" stroke-width="4"/><path d="M44 8v6l4 3" stroke="#1b2433" stroke-width="3" stroke-linecap="round" fill="none"/></svg>',
+ soon:'<svg viewBox="0 0 96 96" aria-hidden="true"><rect x="18" y="26" width="60" height="50" rx="8" fill="none" stroke="#9aa2b1" stroke-width="4" stroke-dasharray="6 6"/><path d="M48 40v22M37 51h22" stroke="#9aa2b1" stroke-width="5" stroke-linecap="round"/></svg>'
+};
+const ICON={writing:'<svg viewBox="0 0 24 24"><path d="M4 20l1.2-5.2L16 4l4 4L9.2 18.8z" fill="#fff"/></svg>',grammar:'<svg viewBox="0 0 24 24"><path d="M4 5h16v3H4zM4 11h10v3H4zM4 17h13v3H4z" fill="#fff"/></svg>',vocabulary:'<svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z" fill="#1b2433"/></svg>',speaking:'<svg viewBox="0 0 24 24"><path d="M3 4h18v12H9l-5 4v-4H3z" fill="#fff"/></svg>'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let filter=(location.hash||'').slice(1);if(!CATS.some(c=>c.id===filter))filter='';
+function render(){
+ document.getElementById('count').textContent=`${ACTIVITIES.length} ${ACTIVITIES.length===1?'activity':'activities'}`;
+ document.getElementById('allbtn').setAttribute('aria-pressed',String(!filter));
+ document.getElementById('skills').innerHTML=CATS.map(c=>{const n=ACTIVITIES.filter(a=>a.cat===c.id).length;return `<button class="skill${c.id==='vocabulary'?' voc':''}" style="--c:${c.c}" data-cat="${c.id}" aria-pressed="${filter===c.id}"><b>${c.name}</b><span>${n?n+' '+(n===1?'activity':'activities'):'Coming soon'}</span>${ICON[c.id]}</button>`}).join('');
+ document.getElementById('list').innerHTML=CATS.filter(c=>!filter||c.id===filter).map(c=>{const L=ACTIVITIES.filter(a=>a.cat===c.id);
+  return `<section class="cat" id="sec-${c.id}" style="--c:${c.c}"><div class="cathead"><i></i><h2>${c.name}</h2><small>${c.sub}</small></div>${L.length?`<div class="grid">${L.map(a=>`<article class="card" style="--c:${c.c};--bgc:${c.bg}"><div class="art">${ART[a.art]||ART.soon}</div><div class="body"><h3>${esc(a.title)}</h3><p>${esc(a.text)}</p><div class="tags">${(a.tags||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</div><a class="play${c.id==='vocabulary'?' voc':''}" href="${esc(a.url)}">Play ${esc(a.title)} →</a></div></article>`).join('')}</div>`:`<div class="grid"><div class="empty">${ART.soon}<p>New ${c.name.toLowerCase()} activities are coming soon.</p></div></div>`}</section>`}).join('');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cat],#allbtn');if(!b)return;filter=b.id==='allbtn'?'':(filter===b.dataset.cat?'':b.dataset.cat);history.replaceState(null,'',filter?'#'+filter:location.pathname);render()});
+window.addEventListener('hashchange',()=>{filter=(location.hash||'').slice(1);if(!CATS.some(c=>c.id===filter))filter='';render()});
+render();
+}
+</script>
+</body>
+</html>
