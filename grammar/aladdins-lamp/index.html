@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aladdin's Magic Lamp: Wish Clauses</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cinzel-decorative@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cinzel@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cinzel@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/eb-garamond@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/eb-garamond@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/eb-garamond@5/700.css">
+<style>
+:root{--gold:#E9B949;--gold2:#B07A1E;--ink:#F3E6C8;--paper:#F1DFB4;--paperInk:#3B2413;--lapis:#1E2A5E;--wine:#7A1F2B;--teal:#1F6F6A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#120D22;color:var(--ink);font-family:'EB Garamond',Georgia,serif}
+.cz{font-family:Cinzel,'Times New Roman',serif}
+.czd{font-family:'Cinzel Decorative',Cinzel,'Times New Roman',serif}
+button{font:inherit;cursor:pointer;border:none}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#sky{position:fixed;inset:0;background:linear-gradient(180deg,#141030 0%,#2A1C47 38%,#5A3150 62%,#A3603E 82%,#C98A4E 100%)}
+#grain{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:.16;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .15 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+#vig{position:fixed;inset:0;z-index:29;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(20,8,4,.55) 100%)}
+#frame{position:fixed;inset:1.2vh;z-index:28;pointer-events:none;border:.35vh solid rgba(233,185,73,.75);border-radius:1vh;box-shadow:inset 0 0 0 .8vh rgba(20,10,30,.0),inset 0 0 0 1.1vh rgba(233,185,73,.35)}
+.corner{position:fixed;width:9vh;height:9vh;z-index:28;pointer-events:none}
+.corner svg{width:100%;height:100%}
+.c1{top:.4vh;left:.4vh}.c2{top:.4vh;right:.4vh;transform:scaleX(-1)}.c3{bottom:.4vh;left:.4vh;transform:scaleY(-1)}.c4{bottom:.4vh;right:.4vh;transform:scale(-1,-1)}
+#bgfx,#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#bgfx{z-index:0}#fx{z-index:6}
+.moon{position:fixed;top:8vh;right:10vw;width:12vh;height:12vh;border-radius:50%;background:radial-gradient(circle at 38% 38%,#FFF5D6,#EFD08A 65%,#C79A45);box-shadow:0 0 6vh 1vh rgba(239,208,138,.35);z-index:1}
+#land{position:fixed;left:0;right:0;bottom:0;height:36vh;z-index:1;pointer-events:none}
+#land svg{width:100%;height:100%;display:block}
+/* top bar */
+.top{position:fixed;top:2.6vh;left:3vw;right:3vw;height:7vh;display:flex;align-items:center;justify-content:space-between;z-index:20}
+.brand{font-size:3.4vh;color:var(--gold);text-shadow:0 .3vh .8vh rgba(0,0,0,.7)}
+.brand small{display:block;font-family:Cinzel,serif;font-size:1.5vh;letter-spacing:.18em;color:#E8D3A6}
+.clock{font-family:Cinzel,serif;font-weight:700;text-align:center;background:linear-gradient(180deg,#3A2647,#231633);border:.3vh solid var(--gold);border-radius:1.2vh;padding:.5vh 2vw;box-shadow:0 .6vh 1.6vh rgba(0,0,0,.5)}
+.clock .t{font-size:3.4vh;color:var(--gold);letter-spacing:.06em}
+.clock .s{font-size:1.4vh;letter-spacing:.16em;color:#E8D3A6}
+.clock.over .t{color:#FF8A7A}
+.tools{display:flex;gap:.7vw}
+.tools button{font-family:Cinzel,serif;font-weight:700;font-size:1.6vh;color:#2A1708;background:linear-gradient(180deg,#F6DC9B,#D3A34A);border:.2vh solid #8A5A16;border-radius:.8vh;padding:.8vh 1vw;box-shadow:0 .4vh 0 #6E4610}
+/* lanes */
+.lanes{position:fixed;top:13vh;bottom:24vh;display:flex;gap:1.2vw;z-index:4}
+.lanes.l{left:3.2vw}.lanes.r{right:3.2vw}
+.lane{position:relative;width:9.5vw;height:100%}
+.lane .track{position:absolute;left:50%;top:3vh;bottom:0;width:2px;background:repeating-linear-gradient(to bottom,rgba(233,185,73,.55) 0 6px,transparent 6px 14px);transform:translateX(-50%)}
+.lane .goal{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:2.6vh;color:var(--gold)}
+.carpet{position:absolute;left:50%;bottom:0;transform:translate(-50%,0);transition:bottom 1.4s cubic-bezier(.2,.9,.25,1.2);width:9.5vw;text-align:center}
+.carpet .bob{animation:bob 3.4s ease-in-out infinite}
+.carpet svg{width:100%;height:auto;display:block;filter:drop-shadow(0 1vh .8vh rgba(0,0,0,.45))}
+.carpet .nm{font-family:Cinzel,serif;font-weight:700;font-size:1.8vh;line-height:1.1;text-shadow:0 .2vh .5vh #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.carpet .sc{display:inline-block;font-family:Cinzel,serif;font-weight:700;font-size:2.8vh;color:#2A1708;background:linear-gradient(180deg,#F6DC9B,#D3A34A);border:.2vh solid #8A5A16;border-radius:999px;padding:0 1.2vh;margin-top:.4vh}
+.carpet.on .nm{color:var(--gold);font-size:2vh}
+.carpet.on svg{filter:drop-shadow(0 0 1.6vh rgba(255,215,120,.95)) drop-shadow(0 1vh .8vh rgba(0,0,0,.45))}
+.carpet.pop .sc{animation:pop .7s ease}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-1vh) rotate(1.5deg)}}
+@keyframes pop{40%{transform:scale(1.6)}}
+/* stage */
+.stage{position:fixed;left:50%;transform:translateX(-50%);top:10vh;bottom:0;width:50vw;z-index:5}
+.scroll{position:absolute;left:50%;top:1.5vh;transform:translateX(-50%) scaleY(0);transform-origin:top;width:100%;background:linear-gradient(180deg,#F7E8C2,#E8CF95);color:var(--paperInk);border-radius:.6vh;padding:2.2vh 3vh 2.4vh;box-shadow:0 1.5vh 4vh rgba(0,0,0,.55),inset 0 0 4vh rgba(140,90,30,.4);transition:transform .7s cubic-bezier(.3,1.3,.4,1);z-index:7;border-left:.4vh double #8A5A16;border-right:.4vh double #8A5A16}
+.scroll.open{transform:translateX(-50%) scaleY(1)}
+.scroll::before,.scroll::after{content:"";position:absolute;left:-1.6vh;right:-1.6vh;height:2.2vh;border-radius:1.1vh;background:linear-gradient(180deg,#9C6A24,#5E3A0F);box-shadow:0 .4vh .8vh rgba(0,0,0,.4)}
+.scroll::before{top:-1.1vh}.scroll::after{bottom:-1.1vh}
+.scroll .kind{display:inline-block;font-family:Cinzel,serif;font-weight:700;font-size:1.7vh;letter-spacing:.1em;color:#FFF5DD;padding:.4vh 1.2vh;border-radius:.6vh;margin-bottom:1vh}
+.scroll .who{float:right;font-family:Cinzel,serif;font-weight:700;font-size:1.8vh;color:#6E4610}
+.scroll .sit{font-size:3.9vh;line-height:1.25;font-weight:600;min-height:5vh}
+.scroll .ask{margin-top:1vh;font-family:Cinzel,serif;font-weight:700;font-size:2.1vh;color:var(--wine)}
+.scroll .ans{max-height:0;overflow:hidden;transition:max-height .8s ease}
+.scroll .ans.open{max-height:32vh}
+.scroll .ans .line{margin-top:1.4vh;border-top:2px dashed rgba(110,70,16,.5);padding-top:1.2vh;font-family:Cinzel,serif;font-weight:700;font-size:1.7vh;letter-spacing:.12em;color:#6E4610}
+.scroll .ans p.w{font-size:3.6vh;font-weight:700;color:#1F5E55;line-height:1.2;margin-top:.4vh}
+.scroll .ans p.r{font-size:2.2vh;font-weight:600;color:#4A2E14;margin-top:.8vh}
+.genie{position:absolute;left:50%;bottom:16vh;width:33vh;height:38vh;transform:translate(-50%,30%) scale(.05);opacity:0;z-index:6;pointer-events:none}
+.genie.show{animation:rise 2s cubic-bezier(.2,.8,.25,1) forwards}
+.genie.show .float{animation:float 4s ease-in-out 2s infinite}
+.genie.leave{animation:sink 1s ease-in forwards}
+.genie svg{width:100%;height:100%;overflow:visible}
+@keyframes rise{0%{transform:translate(-25%,40%) scale(.04);opacity:0;filter:blur(10px)}40%{opacity:.8}100%{transform:translate(-50%,0) scale(1);opacity:1;filter:blur(0)}}
+@keyframes sink{0%{transform:translate(-50%,0) scale(1);opacity:1}100%{transform:translate(-25%,40%) scale(.04);opacity:0;filter:blur(8px)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.4vh)}}
+.genie .tail{transform-origin:150px 290px;animation:sway 3s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:skewX(-5deg)}50%{transform:skewX(5deg)}}
+.genie .wave{transform-origin:222px 196px;animation:wave 1.6s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg)}}
+.genie .lids{transform-origin:150px 122px;animation:blink 4.5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}97%{transform:scaleY(1)}}
+.genie .mouth{transform-origin:150px 146px}
+.genie.talk .mouth{animation:talk .2s ease-in-out infinite alternate}
+@keyframes talk{from{transform:scaleY(.55)}to{transform:scaleY(1.15)}}
+.genie .oops{display:none}
+.genie.mischief .happy{display:none}.genie.mischief .oops{display:inline}
+.genie.golden svg{filter:drop-shadow(0 0 2.5vh rgba(255,215,110,.95))}
+.genie .tw{animation:twk 1.8s ease-in-out infinite}
+.genie .tw:nth-child(2n){animation-delay:.6s}
+@keyframes twk{0%,100%{opacity:.2}50%{opacity:1}}
+.lampwrap{position:absolute;left:50%;bottom:8vh;transform:translateX(-50%);width:23vh;z-index:8;cursor:grab;touch-action:none}
+.lampwrap:focus,.lampwrap:focus-visible{outline:none}
+.lampwrap svg{width:100%;height:auto;display:block;overflow:visible}
+.lampwrap.shake{animation:shake .35s ease}
+@keyframes shake{0%,100%{transform:translateX(-50%) rotate(0)}25%{transform:translateX(-52%) rotate(-6deg)}75%{transform:translateX(-48%) rotate(6deg)}}
+.lampwrap .glow{opacity:0;transition:opacity .4s}
+.lampwrap[data-heat="1"] .glow{opacity:.35}.lampwrap[data-heat="2"] .glow{opacity:.7}.lampwrap[data-heat="3"] .glow{opacity:1}
+.lampwrap.golden .lb{filter:saturate(1.6) brightness(1.25) drop-shadow(0 0 2vh #FFE27A)}
+.pedestal{position:absolute;left:50%;bottom:3vh;transform:translateX(-50%);width:30vh;height:6.5vh;border-radius:50%/40%;background:radial-gradient(ellipse at 50% 30%,#6E4A3A,#2E1C1A 70%);box-shadow:0 0 4vh rgba(233,185,73,.3);z-index:7}
+.hint{position:absolute;left:50%;bottom:25vh;transform:translateX(-50%);text-align:center;font-family:Cinzel,serif;font-weight:700;font-size:4.2vh;color:var(--gold);text-shadow:0 .3vh .8vh #000;white-space:nowrap;z-index:6;transition:opacity .5s}
+.hint small{display:block;font-family:'EB Garamond',serif;font-weight:600;font-size:2.4vh;color:#F3E6C8;letter-spacing:.02em}
+.hint.gone{opacity:0}
+.gold-b{position:absolute;left:50%;bottom:36vh;transform:translateX(-50%);font-family:Cinzel,serif;font-weight:700;font-size:2.6vh;color:#2A1708;background:linear-gradient(90deg,#E9B949,#FFF0B8,#E9B949);padding:.6vh 2.4vh;border-radius:.8vh;border:.2vh solid #8A5A16;box-shadow:0 0 3vh rgba(255,220,120,.9);z-index:9;display:none;white-space:nowrap}
+/* timer */
+.timer{position:fixed;right:25vw;bottom:25vh;z-index:9;display:flex;align-items:center;gap:1.2vh;opacity:0;transition:opacity .4s;background:rgba(20,12,30,.75);border:.3vh solid var(--gold);border-radius:1.6vh;padding:1.2vh 2vh 1.2vh 1.4vh;box-shadow:0 1vh 2vh rgba(0,0,0,.5)}
+.timer.on{opacity:1}
+.timer svg{width:7vh;height:auto;display:block}
+.timer .num{font-family:Cinzel,serif;font-weight:700;font-size:8vh;line-height:1;color:var(--gold);min-width:16vh;text-align:center}
+.timer .lab{font-family:Cinzel,serif;font-weight:700;font-size:1.5vh;letter-spacing:.14em;color:#E8D3A6;text-align:center}
+.timer.low .num{color:#FF8A7A}
+.timer.done .num{font-size:4.4vh;color:#FF8A7A}
+/* controls */
+.ctrl{position:fixed;left:50%;bottom:2.6vh;transform:translateX(-50%);display:flex;gap:1vw;z-index:12;flex-wrap:wrap;justify-content:center;max-width:52vw}
+.ctrl button{font-family:Cinzel,serif;font-weight:700;font-size:2.2vh;padding:1.2vh 2vw;border-radius:1vh;color:#2A1708;background:linear-gradient(180deg,#F6DC9B,#D3A34A);border:.25vh solid #8A5A16;box-shadow:0 .5vh 0 #6E4610,0 0 2vh rgba(233,185,73,.35)}
+.ctrl button:active{transform:translateY(.4vh);box-shadow:0 .1vh 0 #6E4610}
+.ctrl button.g{background:linear-gradient(180deg,#B7E4C7,#4E9F6E);color:#0E2A1A;border-color:#2B5E3E;box-shadow:0 .5vh 0 #2B5E3E}
+.ctrl button.o{background:linear-gradient(180deg,#FFD7A8,#E39A4C);border-color:#8A4E16;box-shadow:0 .5vh 0 #8A4E16}
+.ctrl button.x{background:linear-gradient(180deg,#F3A9A1,#B84A40);color:#FFF5EE;border-color:#6E1F18;box-shadow:0 .5vh 0 #6E1F18}
+.ctrl button.dim{background:rgba(255,255,255,.12);color:var(--ink);border-color:rgba(255,255,255,.35);box-shadow:none}
+.ctrl .lab{width:auto;flex-basis:100%;text-align:center;background:rgba(20,12,30,.78);border-radius:1vh;padding:.4vh 1.4vw;font-weight:600;font-size:2.1vh;color:#F3E6C8;text-shadow:0 .2vh .4vh #000}
+/* overlays */
+.ov{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(30,18,40,.93),rgba(10,6,16,.98));transition:opacity .8s}
+.ov.hide{opacity:0;pointer-events:none}
+.card{background:linear-gradient(180deg,#F7E8C2,#E3C88E);color:var(--paperInk);border-radius:1vh;padding:4vh 4vw;width:min(980px,86vw);text-align:center;box-shadow:0 2vh 5vh rgba(0,0,0,.6),inset 0 0 5vh rgba(140,90,30,.35);border:.5vh double #8A5A16;position:relative}
+.card h1{font-size:7.4vh;color:#7A1F2B;line-height:1.05}
+.card .sub{font-family:Cinzel,serif;font-weight:700;font-size:2vh;letter-spacing:.2em;color:#6E4610;margin:1vh 0 2.4vh}
+.card .how{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vw;margin-bottom:3vh}
+.card .how div{background:rgba(255,255,255,.35);border:.2vh solid rgba(138,90,22,.4);border-radius:1vh;padding:1.4vh 1vw;font-size:2.3vh;font-weight:600;line-height:1.3}
+.card .how b{display:block;font-family:Cinzel,serif;font-size:2.2vh;color:#7A1F2B;margin-bottom:.4vh}
+.pick{display:flex;align-items:center;justify-content:center;gap:1vw;margin:1.4vh 0}
+.pick span{font-family:Cinzel,serif;font-weight:700;font-size:2.2vh;min-width:16vw;text-align:right}
+.pick button{font-family:Cinzel,serif;font-weight:700;font-size:2.2vh;min-width:6.5vw;padding:.9vh 1vw;border-radius:.8vh;background:rgba(255,255,255,.45);border:.2vh solid #8A5A16;color:#3B2413}
+.pick button.sel{background:linear-gradient(180deg,#8A2433,#5E1520);color:#FFF5DD;border-color:#3E0D15}
+.big{margin-top:3vh;font-family:Cinzel,serif;font-weight:700;font-size:3vh;padding:1.6vh 4vw;border-radius:1vh;background:linear-gradient(180deg,#F6DC9B,#D3A34A);border:.3vh solid #8A5A16;color:#2A1708;box-shadow:0 .6vh 0 #6E4610}
+.card .note{font-size:1.9vh;color:#5A3A1A;margin-top:1.6vh}
+.rk{margin:3vh auto 1vh;display:flex;flex-direction:column;gap:1.2vh}
+.rk div{display:flex;justify-content:space-between;font-family:Cinzel,serif;font-weight:700;font-size:3vh;padding:1vh 2vw;border-radius:1vh;background:rgba(255,255,255,.4);border:.2vh solid rgba(138,90,22,.4)}
+.rk div:first-child{background:linear-gradient(90deg,#F6DC9B,#E9B949);font-size:3.6vh}
+dialog{margin:auto;border:.5vh double #8A5A16;border-radius:1vh;background:linear-gradient(180deg,#F7E8C2,#E3C88E);color:var(--paperInk);padding:3vh 3vw;width:min(760px,92vw);max-height:88vh;overflow:auto;box-shadow:0 0 6vh rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(10,6,16,.75)}
+dialog h3{font-family:Cinzel,serif;font-size:3.2vh;color:#7A1F2B;margin-bottom:1.5vh}
+dialog p,dialog li{font-size:2.3vh;line-height:1.45;margin:.6vh 0;font-weight:500}
+dialog ul{padding-left:1.4em}
+dialog label{display:flex;justify-content:space-between;align-items:center;gap:2vw;padding:1vh 0;border-bottom:1px solid rgba(110,70,16,.25);font-family:Cinzel,serif;font-size:1.9vh;font-weight:700}
+dialog input,dialog select{font:inherit;font-family:'EB Garamond',serif;font-size:2.2vh;background:#FFF8E6;color:#3B2413;border:.2vh solid #8A5A16;border-radius:.6vh;padding:.4vh 1vh;min-width:14vw}
+dialog .row{display:flex;gap:1vw;justify-content:flex-end;margin-top:2vh}
+dialog .row button{font-family:Cinzel,serif;font-weight:700;font-size:1.9vh;padding:1vh 2vw;border-radius:.8vh;background:linear-gradient(180deg,#F6DC9B,#D3A34A);border:.2vh solid #8A5A16;color:#2A1708}
+dialog .row button.alt{background:rgba(255,255,255,.5)}
+kbd{font-family:Cinzel,serif;font-weight:700;background:#FFF8E6;border:.2vh solid #8A5A16;border-radius:.5vh;padding:0 .6vh}
+.paused{position:fixed;inset:0;z-index:35;display:none;align-items:center;justify-content:center;background:rgba(10,6,16,.6);font-family:Cinzel,serif;font-weight:700;font-size:7vh;color:var(--gold);text-shadow:0 .4vh 1vh #000}
+.paused.on{display:flex}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="sky"></div>
+<canvas id="bgfx"></canvas>
+<div class="moon" aria-hidden="true"></div>
+<div id="land" aria-hidden="true">
+<svg viewBox="0 0 1600 360" preserveAspectRatio="none">
+<defs>
+<linearGradient id="d1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A5338"/><stop offset="1" stop-color="#5A3324"/></linearGradient>
+<linearGradient id="d2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5E3526"/><stop offset="1" stop-color="#3A2018"/></linearGradient>
+<linearGradient id="d3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2018"/><stop offset="1" stop-color="#1E100C"/></linearGradient>
+</defs>
+<g fill="#4A2A35" opacity=".9">
+<rect x="150" y="140" width="280" height="80"/><ellipse cx="290" cy="140" rx="78" ry="70"/><rect x="286" y="52" width="8" height="30"/><circle cx="290" cy="48" r="7"/>
+<rect x="138" y="80" width="20" height="140"/><ellipse cx="148" cy="80" rx="18" ry="22"/><rect x="145" y="44" width="6" height="20"/>
+<rect x="424" y="96" width="18" height="124"/><ellipse cx="433" cy="96" rx="16" ry="20"/><rect x="430" y="64" width="6" height="16"/>
+<path d="M230 220 v-40 a20 20 0 0 1 40 0 v40 Z M310 220 v-40 a20 20 0 0 1 40 0 v40 Z" fill="#2E1820"/>
+<rect x="1130" y="150" width="320" height="70"/><ellipse cx="1230" cy="150" rx="60" ry="54"/><ellipse cx="1370" cy="156" rx="48" ry="44"/><rect x="1226" y="80" width="8" height="26"/><circle cx="1230" cy="76" r="6"/>
+<rect x="1460" y="88" width="20" height="132"/><ellipse cx="1470" cy="88" rx="17" ry="22"/>
+</g>
+<g fill="#FFCF7A" opacity=".75"><rect x="200" y="176" width="9" height="14" rx="4.5"/><rect x="380" y="180" width="9" height="14" rx="4.5"/><rect x="1180" y="184" width="9" height="14" rx="4.5"/><rect x="1300" y="180" width="9" height="14" rx="4.5"/><rect x="1410" y="186" width="9" height="14" rx="4.5"/></g>
+<g fill="#2E1820"><path d="M560 230 q30 -20 60 0 q-5 -25 20 -30 q10 20 -5 30 q25 -8 40 10 Z" opacity=".0"/></g>
+<path d="M0 230 C 200 170 380 240 600 210 C 820 180 980 250 1200 215 C 1380 188 1500 220 1600 205 L1600 360 L0 360 Z" fill="url(#d1)"/>
+<path d="M0 280 C 260 240 480 300 760 268 C 1040 236 1260 300 1600 262 L1600 360 L0 360 Z" fill="url(#d2)"/>
+<path d="M0 320 C 300 296 620 340 900 316 C 1180 292 1400 330 1600 312 L1600 360 L0 360 Z" fill="url(#d3)"/>
+</svg>
+</div>
+<canvas id="fx"></canvas>
+<div id="vig"></div><div id="grain"></div><div id="frame"></div>
+<div class="corner c1"><svg viewBox="0 0 100 100"><path d="M8 92 V30 Q8 8 30 8 H92" stroke="#E9B949" stroke-width="3" fill="none"/><path d="M18 80 V36 Q18 18 36 18 H80" stroke="#E9B949" stroke-width="1.5" fill="none" opacity=".7"/><circle cx="30" cy="30" r="7" fill="none" stroke="#E9B949" stroke-width="2"/><path d="M30 18 L34 30 L30 42 L26 30 Z" fill="#E9B949"/><path d="M18 30 L30 26 L42 30 L30 34 Z" fill="#E9B949"/></svg></div>
+<div class="corner c2"><svg viewBox="0 0 100 100"><path d="M8 92 V30 Q8 8 30 8 H92" stroke="#E9B949" stroke-width="3" fill="none"/><path d="M18 80 V36 Q18 18 36 18 H80" stroke="#E9B949" stroke-width="1.5" fill="none" opacity=".7"/><circle cx="30" cy="30" r="7" fill="none" stroke="#E9B949" stroke-width="2"/><path d="M30 18 L34 30 L30 42 L26 30 Z" fill="#E9B949"/><path d="M18 30 L30 26 L42 30 L30 34 Z" fill="#E9B949"/></svg></div>
+<div class="corner c3"><svg viewBox="0 0 100 100"><path d="M8 92 V30 Q8 8 30 8 H92" stroke="#E9B949" stroke-width="3" fill="none"/><path d="M18 80 V36 Q18 18 36 18 H80" stroke="#E9B949" stroke-width="1.5" fill="none" opacity=".7"/><circle cx="30" cy="30" r="7" fill="none" stroke="#E9B949" stroke-width="2"/></svg></div>
+<div class="corner c4"><svg viewBox="0 0 100 100"><path d="M8 92 V30 Q8 8 30 8 H92" stroke="#E9B949" stroke-width="3" fill="none"/><path d="M18 80 V36 Q18 18 36 18 H80" stroke="#E9B949" stroke-width="1.5" fill="none" opacity=".7"/><circle cx="30" cy="30" r="7" fill="none" stroke="#E9B949" stroke-width="2"/></svg></div>
+
+<div class="top">
+  <div class="brand czd">Aladdin’s Magic Lamp<small>WISH CLAUSES GAME</small></div>
+  <div class="clock" id="clock"><div class="t" id="cT">15:00</div><div class="s" id="cS">GAME TIME LEFT · TURN 1</div></div>
+  <div class="tools">
+    <button id="bPause">⏸ Pause</button>
+    <button id="bSound">🔊 Sound on</button>
+    <button id="bRules">📜 Rules</button>
+    <button id="bSet">⚙️ Teams</button>
+    <button id="bEnd">🏁 End game</button>
+  </div>
+</div>
+
+<div class="lanes l" id="lanesL"></div>
+<div class="lanes r" id="lanesR"></div>
+
+<div class="stage">
+  <div class="scroll" id="scroll">
+    <span class="kind" id="sKind">Wish about NOW</span><span class="who" id="sWho"></span>
+    <p class="sit" id="sSit"></p>
+    <p class="ask" id="sAsk"></p>
+    <div class="ans" id="sAns"><p class="line">✨ CORRECT ANSWER</p><div id="sAnsW"></div><p class="r" id="sRule"></p></div>
+  </div>
+  <div class="gold-b" id="goldB">✨ Golden lamp: DOUBLE points! ✨</div>
+  <div class="genie" id="genie">
+    <svg viewBox="0 0 300 400" aria-label="The friendly genie of the lamp">
+      <defs>
+        <radialGradient id="sk" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#E7D3FF"/><stop offset="1" stop-color="#B494EE"/></radialGradient>
+        <linearGradient id="tl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B494EE" stop-opacity=".95"/><stop offset="1" stop-color="#F3D7A0" stop-opacity="0"/></linearGradient>
+        <linearGradient id="vest" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8323F"/><stop offset="1" stop-color="#7A1F2B"/></linearGradient>
+        <linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0B8"/><stop offset=".5" stop-color="#E9B949"/><stop offset="1" stop-color="#A8701A"/></linearGradient>
+      </defs>
+      <g class="float">
+        <g class="tail"><path d="M118 238 C 100 290 168 306 150 340 C 138 366 172 378 160 400 C 204 376 172 346 190 318 C 208 288 182 262 184 238 Z" fill="url(#tl)"/></g>
+        <path d="M100 178 C 92 218 104 246 150 250 C 196 246 208 218 200 178 C 190 158 110 158 100 178 Z" fill="url(#sk)"/>
+        <path d="M104 172 C 100 210 108 240 132 248 L 140 176 Z" fill="url(#vest)"/>
+        <path d="M196 172 C 200 210 192 240 168 248 L 160 176 Z" fill="url(#vest)"/>
+        <path d="M106 176 L 138 178 M162 178 L 194 176" stroke="#E9B949" stroke-width="3"/>
+        <path d="M100 236 C 120 248 180 248 200 236 L 202 250 C 180 262 120 262 98 250 Z" fill="#E9B949"/>
+        <path d="M102 184 C 78 194 72 222 86 236 C 96 244 112 238 116 228" stroke="url(#sk)" stroke-width="18" fill="none" stroke-linecap="round"/>
+        <circle cx="114" cy="226" r="11" fill="#D9C2FF"/>
+        <g class="wave"><path d="M198 186 C 216 182 226 168 228 150" stroke="url(#sk)" stroke-width="18" fill="none" stroke-linecap="round"/>
+          <circle cx="229" cy="144" r="12" fill="#D9C2FF"/><path d="M222 136 l-3 -8 M229 133 l0 -9 M236 135 l3 -8" stroke="#D9C2FF" stroke-width="5" stroke-linecap="round"/></g>
+        <rect x="138" y="154" width="24" height="16" rx="7" fill="#C9AEF8"/>
+        <circle cx="150" cy="118" r="44" fill="url(#sk)"/>
+        <ellipse cx="108" cy="122" rx="7" ry="10" fill="#C9AEF8"/><ellipse cx="192" cy="122" rx="7" ry="10" fill="#C9AEF8"/>
+        <g class="happy">
+          <path d="M122 100 Q 132 92 142 100" stroke="#5B3A8E" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M158 100 Q 168 92 178 100" stroke="#5B3A8E" stroke-width="4" fill="none" stroke-linecap="round"/>
+        </g>
+        <g class="oops">
+          <path d="M122 98 Q 132 104 142 100" stroke="#5B3A8E" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M158 100 Q 168 104 178 98" stroke="#5B3A8E" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M190 92 c 4 8 8 12 4 16 c -4 4 -10 0 -8 -6 Z" fill="#9FD8FF"/>
+        </g>
+        <ellipse cx="132" cy="118" rx="10" ry="12" fill="#FFFFFF"/><ellipse cx="168" cy="118" rx="10" ry="12" fill="#FFFFFF"/>
+        <circle cx="134" cy="121" r="6.5" fill="#2E1B4E"/><circle cx="170" cy="121" r="6.5" fill="#2E1B4E"/>
+        <circle cx="136" cy="118" r="2.4" fill="#FFF"/><circle cx="172" cy="118" r="2.4" fill="#FFF"/>
+        <g class="lids"><ellipse cx="132" cy="118" rx="11" ry="13" fill="#C9AEF8"/><ellipse cx="168" cy="118" rx="11" ry="13" fill="#C9AEF8"/></g>
+        <circle cx="120" cy="138" r="7" fill="#F49BB2" opacity=".6"/><circle cx="180" cy="138" r="7" fill="#F49BB2" opacity=".6"/>
+        <g class="happy mouth"><path d="M132 140 Q 150 160 168 140 Q 150 148 132 140 Z" fill="#6B2340"/><path d="M140 150 Q 150 156 160 150 Q 150 152 140 150 Z" fill="#F08AA0"/></g>
+        <g class="oops mouth"><ellipse cx="150" cy="146" rx="7" ry="8" fill="#6B2340"/></g>
+        <path d="M104 92 C 100 60 200 60 196 92 C 186 100 114 100 104 92 Z" fill="url(#vest)"/>
+        <path d="M108 84 C 128 70 172 70 192 84" stroke="#E9B949" stroke-width="3" fill="none"/>
+        <ellipse cx="150" cy="66" rx="34" ry="20" fill="#C23B49"/>
+        <path d="M122 62 C 138 54 162 54 178 62" stroke="#E9B949" stroke-width="2.5" fill="none"/>
+        <circle cx="150" cy="78" r="8" fill="url(#gd)" stroke="#FFF0B8" stroke-width="1.5"/>
+        <path d="M152 70 C 160 46 178 34 190 30 C 182 44 172 58 156 72 Z" fill="#F3E6C8" stroke="#E9B949" stroke-width="1.5"/>
+      </g>
+      <g fill="#FFF0B8"><circle class="tw" cx="50" cy="110" r="3"/><circle class="tw" cx="252" cy="90" r="3.5"/><circle class="tw" cx="44" cy="190" r="2.5"/><circle class="tw" cx="262" cy="200" r="3"/></g>
+    </svg>
+  </div>
+  <div class="hint" id="hint"></div>
+  <div class="pedestal"></div>
+  <div class="lampwrap" id="lamp" data-heat="0" role="button" tabindex="0" aria-label="Rub the lamp">
+    <svg viewBox="0 0 260 150">
+      <defs>
+        <linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0B8"/><stop offset=".45" stop-color="#E0A838"/><stop offset="1" stop-color="#7E5210"/></linearGradient>
+        <radialGradient id="lglow"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".95"/><stop offset="1" stop-color="#E9B949" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse class="glow" cx="125" cy="85" rx="140" ry="80" fill="url(#lglow)"/>
+      <g class="lb">
+        <path d="M92 132 C 96 120 144 120 148 132 Z" fill="url(#lg)"/>
+        <path d="M40 92 C 40 60 200 60 200 92 C 200 120 150 128 120 128 C 90 128 40 120 40 92 Z" fill="url(#lg)"/>
+        <path d="M196 84 C 220 80 238 60 254 52 C 252 64 236 84 214 96 C 206 100 198 98 196 84 Z" fill="url(#lg)"/>
+        <path d="M44 86 C 20 74 6 92 18 108 C 26 118 40 112 46 104" stroke="#B07A1E" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <path d="M78 66 C 90 46 150 46 162 66 Z" fill="url(#lg)"/>
+        <ellipse cx="120" cy="46" rx="16" ry="7" fill="#E0A838"/>
+        <circle cx="120" cy="36" r="7" fill="url(#lg)"/>
+        <path d="M60 92 C 90 104 150 104 182 92" stroke="#FFF2C4" stroke-width="3" fill="none" opacity=".7"/>
+        <path d="M70 100 q 10 -8 20 0 q 10 8 20 0 q 10 -8 20 0 q 10 8 20 0 q 10 -8 20 0" stroke="#7E5210" stroke-width="2" fill="none" opacity=".6"/>
+        <circle cx="120" cy="84" r="6" fill="#1F6F6A" stroke="#FFF0B8" stroke-width="2"/>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<div class="timer" id="timer">
+  <svg viewBox="0 0 60 100" aria-hidden="true">
+    <rect x="4" y="2" width="52" height="6" rx="3" fill="#B07A1E"/><rect x="4" y="92" width="52" height="6" rx="3" fill="#B07A1E"/>
+    <path d="M10 8 C 10 34 26 42 30 50 C 34 42 50 34 50 8 Z M10 92 C 10 66 26 58 30 50 C 34 58 50 66 50 92 Z" fill="rgba(255,240,200,.15)" stroke="#F3E6C8" stroke-width="1.5"/>
+    <clipPath id="ct"><path d="M10 8 C 10 34 26 42 30 50 C 34 42 50 34 50 8 Z"/></clipPath>
+    <clipPath id="cb"><path d="M10 92 C 10 66 26 58 30 50 C 34 58 50 66 50 92 Z"/></clipPath>
+    <rect id="sTop" clip-path="url(#ct)" x="0" y="8" width="60" height="42" fill="#E9B949"/>
+    <rect id="sBot" clip-path="url(#cb)" x="0" y="92" width="60" height="0" fill="#E9B949"/>
+  </svg>
+  <div><div class="num" id="gNum">1:00</div><div class="lab">TIME TO ANSWER</div></div>
+</div>
+
+<div class="ctrl" id="ctrl"></div>
+<div class="paused" id="paused">⏸ Paused</div>
+
+<div class="ov" id="start">
+  <div class="card">
+    <h1 class="czd">Aladdin’s Magic Lamp</h1>
+    <p class="sub">A GAME OF WISHES · I WISH … · IF ONLY …</p>
+    <div class="how">
+      <div><b>1 · Rub the lamp</b>Your team rubs the lamp 3 times. The Genie comes out.</div>
+      <div><b>2 · Listen</b>The Genie reads a situation. Your team makes a wish.</div>
+      <div><b>3 · Win points</b>Correct = 2 points. Almost = 1 point. Wrong = other teams can steal.</div>
+    </div>
+    <div class="pick" id="pTeams"><span>Number of teams</span></div>
+    <div class="pick" id="pGame"><span>Game time</span></div>
+    <div class="pick" id="pAns"><span>Time to answer</span></div>
+    <button class="big" id="bStart">✨ Start the game ✨</button>
+    <p class="note">Tip: you can change team names under ⚙️ Teams. The teacher can reveal the answer at any time.</p>
+  </div>
+</div>
+
+<div class="ov hide" id="fin"><div class="card"><h1 class="czd" id="finT">The End</h1><p class="sub" id="finS">FINAL SCORES</p><div class="rk" id="finRk"></div><button class="big" id="bAgain">✨ Play again</button></div></div>
+
+<dialog id="dlg"><div id="dlgBody"></div></dialog>
+
+<script>
+{
+const CARDS=[
+ ['now','You can’t swim, but your friends are going sailing this weekend.',['I wish I could swim.','If only I could swim!']],
+ ['now','You share a tiny flat with four roommates.',['I wish I had a bigger flat.','I wish I didn’t share my flat with four people.']],
+ ['now','You have no time for your bucket list because of exams.',['I wish I had more free time.','I wish I didn’t have so many exams.']],
+ ['now','You are not tall enough for the basketball team.',['I wish I were (was) taller.']],
+ ['now','Your best friend lives in another country.',['I wish my best friend lived closer.','I wish my best friend lived in Istanbul.']],
+ ['now','You don’t know anyone at your new university club.',['I wish I knew someone at the club.']],
+ ['now','It’s raining on your only day in Cappadocia.',['I wish it weren’t (wasn’t) raining.','I wish it would stop raining.']],
+ ['past','You didn’t buy the concert tickets, and now they are sold out.',['I wish I had bought the tickets.']],
+ ['past','You stayed up all night and fell asleep in the exam.',['I wish I hadn’t stayed up all night.','I wish I had gone to bed early.']],
+ ['past','You forgot your passport and missed your flight.',['I wish I hadn’t forgotten my passport.']],
+ ['past','You didn’t learn any Spanish before your trip to Peru.',['I wish I had learned some Spanish before the trip.']],
+ ['past','You told your friend’s secret to everyone.',['I wish I hadn’t told her secret.']],
+ ['past','You didn’t take a single photo at the top of the mountain.',['I wish I had taken some photos.']],
+ ['past','Your team lost because you missed a penalty.',['I wish I hadn’t missed the penalty.','I wish I had scored.']],
+ ['would','Your neighbour plays loud music every night.',['I wish my neighbour would turn the music down.','I wish my neighbour would stop playing loud music.']],
+ ['would','Your little brother keeps using your phone.',['I wish my brother would stop using my phone.']],
+ ['would','Your friend is always late.',['I wish my friend would be on time.','I wish my friend wouldn’t always be late.']],
+ ['would','The bus never comes on time.',['I wish the bus would come on time.']],
+ ['would','Your roommate never washes the dishes.',['I wish my roommate would wash the dishes.']],
+ ['would','Your teacher gives a pop quiz every Monday.',['I wish my teacher wouldn’t give pop quizzes every Monday.']],
+ ['only','You lost the lottery ticket that won!',['If only I hadn’t lost the ticket!']],
+ ['only','You are stuck in traffic and your flight leaves in 30 minutes.',['If only I had left earlier!','If only the traffic would move!']],
+ ['past','BUCKET LIST: Say one thing you regret NOT doing last summer.',['I wish I had … (+ V3): e.g. I wish I had gone camping.']],
+ ['now','BUCKET LIST: Say one thing you wish you could do right now.',['I wish I could … : e.g. I wish I could fly to Japan.']]];
+const TWISTS=[
+ ['“I wish I would be taller.”',['I wish I were taller.'],'Never “I wish I would” about yourself: use the past simple.'],
+ ['“I wish I didn’t forget my passport yesterday.”',['I wish I hadn’t forgotten my passport.'],'Yesterday = a past regret → past perfect.'],
+ ['“I wish my neighbour will turn the music down.”',['I wish my neighbour would turn the music down.'],'Never “will” after wish → would.'],
+ ['“I wish I can speak Spanish.”',['I wish I could speak Spanish.'],'can → could after wish.'],
+ ['“I wish I have more free time.”',['I wish I had more free time.'],'Present wish → past simple.'],
+ ['“If only I listened to my mum last year!”',['If only I had listened to my mum last year!'],'last year = past → had + V3.']];
+
+const KINDS={now:['Wish about NOW','#1F6F6A','wish + past simple / could (use were for I / he / she)'],past:['Regret about the PAST','#9A4A1E','wish + past perfect (had + V3)'],would:['Someone else should change','#5B3A8E','wish + someone + would'],only:['If only! (a strong wish)','#8A5A16','If only + the same tenses as wish'],twist:['Fix the Genie’s mistake','#7A1F2B','Correct the wish']};
+const TEAMC=['#B8323F','#2E5AA8','#1F7A5C','#C98A1B','#6B3FA0','#C2547A'];
+const NAMES=['Team Ruby','Team Sapphire','Team Emerald','Team Amber','Team Amethyst','Team Coral'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fresh=()=>({n:4,teams:NAMES.map(x=>({name:x,score:0})),used:[],tused:[],turn:0,turns:0,secs:60,gameMin:15,gameLeft:900,twistEvery:4,goldChance:15,voice:true,music:false,sound:true});
+let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem('aladdin13'))||{})}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem('aladdin13',JSON.stringify(S))}catch(e){}};
+const T=()=>S.teams.slice(0,S.n);
+let phase='start',cur=null,golden=false,heat=0,paused=false,lastTurn=false;
+
+/* ============ SOUND: soft and short ============ */
+const AU={ctx:null};
+function au(){if(AU.ctx)return AU.ctx;try{const C=window.AudioContext||window.webkitAudioContext;const c=new C();AU.ctx=c;AU.out=c.createGain();AU.out.gain.value=S.sound?.55:0;AU.out.connect(c.destination);
+  AU.mus=c.createGain();AU.mus.gain.value=S.music?.25:0;AU.mus.connect(AU.out);
+  const len=c.sampleRate,b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;AU.noise=b;setInterval(musicTick,450);return c}catch(e){return null}}
+function bell(f,t,peak,dec,dest){const c=AU.ctx;[1,2.01].forEach((m,k)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f*m;o.connect(g);g.connect(dest||AU.out);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak/(k*3+1),t+.012);g.gain.exponentialRampToValueAtTime(0.0001,t+dec);o.start(t);o.stop(t+dec+.05)})}
+function hush2(t,dur,f0,f1,peak){const c=AU.ctx;const s=c.createBufferSource();s.buffer=AU.noise;s.loop=true;const f=c.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=c.createGain();s.connect(f);f.connect(g);g.connect(AU.out);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+dur*.4);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);s.start(t);s.stop(t+dur+.05)}
+const PENT=[523.25,587.33,659.25,783.99,880,1046.5,1174.7,1318.5];
+const SFX={
+ rub(){const c=au();if(!c)return;hush2(c.currentTime,.3,1200,2200,.12)},
+ appear(){const c=au();if(!c)return;const t=c.currentTime;hush2(t,1.4,300,2500,.1);PENT.forEach((f,k)=>bell(f,t+.3+k*.08,.12,1.2))},
+ correct(){const c=au();if(!c)return;const t=c.currentTime;[523.25,659.25,783.99,1046.5].forEach((f,k)=>bell(f,t+k*.12,.22,1.4))},
+ almost(){const c=au();if(!c)return;const t=c.currentTime;[523.25,659.25].forEach((f,k)=>bell(f,t+k*.15,.18,1))},
+ wrong(){const c=au();if(!c)return;const t=c.currentTime;bell(392,t,.16,.6);bell(311.1,t+.22,.16,.9)},
+ tick(){const c=au();if(!c)return;bell(1200,c.currentTime,.05,.12)},
+ timeup(){const c=au();if(!c)return;const t=c.currentTime;bell(392,t,.2,1.6);bell(293.7,t+.3,.2,1.8)},
+ golden(){const c=au();if(!c)return;const t=c.currentTime;[1046.5,1318.5,1568,2093].forEach((f,k)=>bell(f,t+k*.09,.1,1.2))}
+};
+let mstep=0;const ARP=[0,2,4,2,1,3,5,3];
+function musicTick(){if(!AU.ctx||!S.music||!S.sound||paused)return;const t=AU.ctx.currentTime;if(mstep%2===0)bell(PENT[ARP[(mstep/2)%8]]/2,t,.08,1.6,AU.mus);mstep++}
+
+/* ============ VOICE: clear English ============ */
+let voice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));const pref=[/Google UK English Male/i,/Microsoft (Ryan|Thomas|George|Guy).*Natural/i,/Microsoft (Ryan|George)/i,/Daniel/i,/Google UK English Female/i,/Google US English/i,/Microsoft (Aria|Jenny).*Natural/i,/en-GB/i];for(const r of pref){const v=vs.find(v=>r.test(v.name)||r.test(v.lang));if(v){voice=v;return}}voice=vs[0]||null}catch(e){}}
+try{speechSynthesis.onvoiceschanged=pickVoice;pickVoice()}catch(e){}
+function say(text,done){const g=$('genie');g.classList.add('talk');let fin=false;const end=()=>{if(fin)return;fin=true;g.classList.remove('talk');done&&done()};
+  if(S.voice&&S.sound&&window.speechSynthesis){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/[“”]/g,'"').replace(/…/g,'...'));if(voice){u.voice=voice;u.lang=voice.lang}else u.lang='en-GB';u.pitch=1;u.rate=.88;u.volume=1;u.onend=end;u.onerror=end;speechSynthesis.speak(u);setTimeout(end,Math.max(3500,text.length*85));return}catch(e){}}
+  setTimeout(end,1200)}
+function hush(){try{speechSynthesis.cancel()}catch(e){};$('genie').classList.remove('talk')}
+
+/* ============ CANVAS EFFECTS ============ */
+const bg=$('bgfx'),bx=bg.getContext('2d'),fx=$('fx'),cx=fx.getContext('2d');let W=0,H=0,DPR=1;
+function size(){DPR=Math.min(1.5,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;[bg,fx].forEach(cv=>{cv.width=W*DPR;cv.height=H*DPR});bx.setTransform(DPR,0,0,DPR,0,0);cx.setTransform(DPR,0,0,DPR,0,0)}
+size();addEventListener('resize',size);
+const stars=Array.from({length:140},()=>({x:Math.random(),y:Math.random()*.55,r:Math.random()*1.2+.3,p:Math.random()*6.28,s:.4+Math.random()}));
+function sprite(col){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return c}
+const SPR={smoke:sprite('rgba(200,175,245,.45)'),smoke2:sprite('rgba(245,215,160,.35)'),gold:sprite('rgba(255,215,120,.9)'),white:sprite('rgba(255,250,230,.95)'),red:sprite('rgba(220,90,90,.6)')};
+let P=[],smokeOn=0;
+function lampSpout(){const r=$('lamp').getBoundingClientRect();return{x:r.left+r.width*.95,y:r.top+r.height*.36}}
+function genieCore(){const r=$('genie').getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*.55}}
+function emitSmoke(n){const s=lampSpout();for(let i=0;i<n;i++)P.push({k:'s',x:s.x+(Math.random()-.5)*8,y:s.y,vx:(Math.random()-.75)*1.1,vy:-1.1-Math.random()*2,r:12+Math.random()*14,g:.5+Math.random()*.5,life:0,max:80+Math.random()*50,spr:Math.random()<.6?'smoke':'smoke2'})}
+function burst(x,y,n,col,sp){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=(sp||5)*(.3+Math.random());P.push({k:'p',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.5,r:2+Math.random()*3.5,life:0,max:50+Math.random()*50,spr:col||'gold',grav:.06})}}
+function sparkLamp(n){const r=$('lamp').getBoundingClientRect();for(let i=0;i<n;i++)burst(r.left+r.width*(.2+Math.random()*.6),r.top+r.height*(.3+Math.random()*.4),1,Math.random()<.7?'gold':'white',4)}
+function firework(){burst(W*(.25+Math.random()*.5),H*(.15+Math.random()*.25),55,pick(['gold','white']),7)}
+let last=performance.now();
+function loop(t){const dt=Math.min(3,(t-last)/16.7);last=t;
+  bx.clearRect(0,0,W,H);bx.fillStyle='#FFF4D6';for(const s of stars){bx.globalAlpha=.3+.6*Math.abs(Math.sin(s.p+t/1000*s.s));bx.beginPath();bx.arc(s.x*W,s.y*H,s.r,0,6.28);bx.fill()}bx.globalAlpha=1;
+  if(smokeOn>0&&Math.random()<smokeOn)emitSmoke(1);
+  cx.clearRect(0,0,W,H);const gc=phase==='summon'?genieCore():null;P=P.filter(p=>p.life<p.max);
+  for(const p of P){p.life+=dt;
+    if(p.k==='s'){if(gc){p.vx+=(gc.x-p.x)*.0009*dt;p.vy+=(gc.y-p.y)*.0006*dt}p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.g*dt;cx.globalAlpha=Math.sin(Math.PI*p.life/p.max)*.85;cx.drawImage(SPR[p.spr],p.x-p.r,p.y-p.r,p.r*2,p.r*2)}
+    else{p.vy+=(p.grav||0)*dt;p.vx*=.99;p.x+=p.vx*dt;p.y+=p.vy*dt;cx.globalAlpha=1-p.life/p.max;cx.globalCompositeOperation='lighter';cx.drawImage(SPR[p.spr],p.x-p.r*3,p.y-p.r*3,p.r*6,p.r*6);cx.globalCompositeOperation='source-over'}}
+  cx.globalAlpha=1;requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+
+/* ============ TEAMS / CARPETS ============ */
+function carpetSVG(c){return `<svg viewBox="0 0 200 70"><path d="M10 30 C 50 18 150 42 190 28 L 190 46 C 150 60 50 36 10 48 Z" fill="${c}"/><path d="M20 33 C 55 24 145 46 180 34 L 180 42 C 145 54 55 32 20 43 Z" fill="none" stroke="#FFE9A8" stroke-width="2.5" stroke-dasharray="6 4"/><circle cx="100" cy="38" r="6" fill="#FFE9A8"/>${[0,1,2,3,4].map(i=>`<path d="M10 ${30+i*4.5} l-8 ${2+i}" stroke="#FFE9A8" stroke-width="2"/><path d="M190 ${28+i*4.5} l8 ${2+i}" stroke="#FFE9A8" stroke-width="2"/>`).join('')}</svg>`}
+function buildLanes(){const L=$('lanesL'),R=$('lanesR');L.innerHTML='';R.innerHTML='';T().forEach((t,i)=>{const d=document.createElement('div');d.className='lane';d.innerHTML=`<div class="track"></div><div class="goal">★</div><div class="carpet" id="cp${i}"><div class="bob" style="animation-delay:${-i*.7}s"><div class="nm"></div>${carpetSVG(TEAMC[i])}<div class="sc"></div></div></div>`;(i<Math.ceil(S.n/2)?L:R).appendChild(d)});drawLanes()}
+function drawLanes(){const top=Math.max(10,...T().map(t=>t.score+2));T().forEach((t,i)=>{const c=$('cp'+i);if(!c)return;c.querySelector('.nm').textContent=t.name;c.querySelector('.sc').textContent=t.score+(t.score===1?' point':' points');c.style.bottom=`calc(${Math.min(1,t.score/top)*82}%)`;c.classList.toggle('on',i===S.turn&&phase!=='start')})}
+
+/* ============ CLOCKS ============ */
+const mmss=s=>Math.floor(Math.max(0,s)/60)+':'+String(Math.max(0,s)%60).padStart(2,'0');
+function drawClock(){$('cT').textContent=mmss(S.gameLeft);$('cS').textContent=(S.gameLeft<=0?'LAST TURN':'GAME TIME LEFT')+' · TURN '+(S.turns+1);$('clock').classList.toggle('over',S.gameLeft<=0)}
+setInterval(()=>{if(phase==='start'||phase==='finale'||paused)return;if(S.gameLeft>0){S.gameLeft--;if(S.gameLeft===0){lastTurn=true;SFX.timeup()}if(S.gameLeft%5===0)save()}drawClock()},1000);
+let tRun=null,tLeft=0;
+function drawTimer(){const f=Math.max(0,tLeft)/S.secs;$('sTop').setAttribute('y',8+42*(1-f));$('sTop').setAttribute('height',42*f);$('sBot').setAttribute('y',92-42*(1-f));$('sBot').setAttribute('height',42*(1-f));
+  const tm=$('timer');tm.classList.toggle('done',tLeft<=0);tm.classList.toggle('low',tLeft>0&&tLeft<=10);$('gNum').textContent=tLeft<=0?'Time!':mmss(tLeft)}
+function startTimer(){clearInterval(tRun);tLeft=S.secs;$('timer').classList.add('on');drawTimer();tRun=setInterval(()=>{if(paused)return;tLeft--;if(tLeft<=5&&tLeft>0)SFX.tick();drawTimer();if(tLeft<=0){clearInterval(tRun);tRun=null;SFX.timeup()}},1000)}
+function stopTimer(){clearInterval(tRun);tRun=null}
+
+/* ============ GAME FLOW ============ */
+function setHint(h,sub){$('hint').innerHTML=esc(h)+(sub?`<small>${esc(sub)}</small>`:'');$('hint').classList.remove('gone')}
+function ctrl(btns,lab){const c=$('ctrl');c.innerHTML=(lab?`<div class="lab">${lab}</div>`:'')+btns.map((b,i)=>`<button class="${b[2]||''}" data-i="${i}">${b[0]}</button>`).join('');c.querySelectorAll('button').forEach(el=>el.onclick=()=>btns[+el.dataset.i][1]())}
+function idle(){phase='idle';cur=null;heat=0;$('lamp').dataset.heat=0;hush();stopTimer();
+  golden=Math.random()*100<S.goldChance;$('lamp').classList.toggle('golden',golden);$('goldB').style.display=golden?'block':'none';if(golden)SFX.golden();
+  setHint(`${S.teams[S.turn].name}, rub the lamp!`,golden?'This is a GOLDEN lamp: double points!':'Click the lamp 3 times (or press the Space bar)');
+  $('scroll').classList.remove('open');$('sAns').classList.remove('open');$('genie').className='genie';$('timer').classList.remove('on');smokeOn=0;
+  ctrl([['🪔 Rub the lamp',rubOnce]]);drawLanes();drawClock()}
+function rubOnce(){if(paused||(phase!=='idle'&&phase!=='rubbing'))return;phase='rubbing';au();heat++;const l=$('lamp');l.dataset.heat=heat;l.classList.remove('shake');void l.offsetWidth;l.classList.add('shake');SFX.rub();sparkLamp(6+heat*5);emitSmoke(heat*2);
+  setHint(`${S.teams[S.turn].name}: ${3-heat>0?(3-heat)+' more!':'Here he comes!'}`,'');if(heat>=3)setTimeout(summon,350)}
+function summon(){phase='summon';$('hint').classList.add('gone');$('goldB').style.display='none';ctrl([],'');
+  const twist=S.twistEvery>0&&(S.turns+1)%S.twistEvery===0;
+  if(twist){let p=TWISTS.map((_,i)=>i).filter(i=>!S.tused.includes(i));if(!p.length){S.tused=[];p=TWISTS.map((_,i)=>i)}const i=pick(p);S.tused.push(i);cur={t:true,i}}
+  else{let p=CARDS.map((_,i)=>i).filter(i=>!S.used.includes(i));if(!p.length){S.used=[];p=CARDS.map((_,i)=>i)}const i=pick(p);S.used.push(i);cur={t:false,i}}
+  save();SFX.appear();emitSmoke(34);smokeOn=.8;
+  const g=$('genie');g.className='genie'+(twist?' mischief':'')+(golden?' golden':'');void g.offsetWidth;g.classList.add('show');
+  setTimeout(()=>{smokeOn=.2;const gc=genieCore();burst(gc.x,gc.y-60,30,'gold',4)},1800);
+  setTimeout(speak,2100)}
+function speak(){phase='speak';const tm=S.teams[S.turn];let kind,sit,ask,line;
+  if(cur.t){const w=TWISTS[cur.i];kind=KINDS.twist;sit='The Genie made a mistake! He heard this wish: '+w[0];ask='What is the correct wish?';line=`Oops! I made a mistake. I heard this wish: ${w[0]} What is the correct wish?`}
+  else{const w=CARDS[cur.i];kind=KINDS[w[0]];sit=w[1];ask=w[0]==='only'?'Start with: “If only …!”':'Start with: “I wish …”';line=`${tm.name}, here is your situation. ${w[1]} ${w[0]==='only'?'Start with: If only.':'Make a wish. Start with: I wish.'}`}
+  $('sKind').textContent=kind[0];$('sKind').style.background=kind[1];$('sWho').textContent=tm.name+(golden?' · ✨ double points':'');$('sSit').textContent=sit;$('sAsk').textContent=ask;
+  const ans=cur.t?TWISTS[cur.i][1]:CARDS[cur.i][2];$('sAnsW').innerHTML=ans.map(a=>`<p class="w">${esc(a)}</p>`).join('');$('sRule').textContent='Rule: '+(cur.t?TWISTS[cur.i][2]:kind[2]);
+  $('scroll').classList.add('open');startTimer();
+  ctrl([['📜 Show the answer',reveal],['🔁 Read it again',()=>say(line)]],'The team says its wish. Show the answer when they are ready.');
+  setTimeout(()=>say(line),500)}
+function reveal(){if(phase!=='speak')return;phase='reveal';hush();stopTimer();$('timer').classList.remove('on');$('sAns').classList.add('open');
+  const m=golden?2:1;ctrl([[`✅ Correct +${2*m}`,()=>result(2*m),'g'],[`➗ Almost +${1*m}`,()=>result(1*m),'o'],['❌ Wrong',()=>result(0),'x']],`Was ${esc(S.teams[S.turn].name)}’s wish correct?`)}
+function award(i,n){S.teams[i].score+=n;save();drawLanes();const c=$('cp'+i);c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');const r=c.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2,26,'gold',5)}
+function result(n){phase='result';const gc=genieCore();
+  if(n>0){award(S.turn,n);if(n>=2){SFX.correct();say('Correct! Your wish is granted!');burst(gc.x,gc.y,70,'gold',7);setTimeout(firework,300)}else{SFX.almost();say('Almost! One point.');burst(gc.x,gc.y,30,'white',4)}ctrl([[lastTurn?'🏁 See the final scores':'➡️ Next team',next]],'')}
+  else{SFX.wrong();say('Not quite! Can another team say it correctly?');
+    const others=T().map((t,i)=>i).filter(i=>i!==S.turn);ctrl(others.map(i=>[`+1 ${esc(S.teams[i].name)}`,()=>{award(i,1);SFX.almost();ctrl([[lastTurn?'🏁 See the final scores':'➡️ Next team',next]],'')}]).concat([['No one',next,'dim']]),'Other teams: say the correct wish to steal 1 point!')}}
+function next(){hush();S.turns++;const g=$('genie');g.classList.remove('show');g.classList.add('leave');$('scroll').classList.remove('open');smokeOn=0;emitSmoke(16);
+  if(lastTurn){save();setTimeout(()=>finale(),900);return}
+  S.turn=(S.turn+1)%S.n;save();setTimeout(idle,1000)}
+function finale(){phase='finale';hush();stopTimer();const r=T().map(t=>({...t})).sort((a,b)=>b.score-a.score);const top=r[0].score,win=r.filter(t=>t.score===top);
+  $('finT').textContent=win.length>1?'It’s a tie!':`${r[0].name} wins!`;
+  $('finRk').innerHTML=r.map((t,k)=>`<div><span>${['🥇','🥈','🥉','⭐','⭐','⭐'][k]} ${esc(t.name)}</span><span>${t.score} points</span></div>`).join('');
+  $('fin').classList.remove('hide');SFX.correct();let n=0;const fw=setInterval(()=>{firework();if(++n>8)clearInterval(fw)},450)}
+
+/* ============ INPUT ============ */
+const lamp=$('lamp');let dragX=null,acc=0;
+lamp.addEventListener('pointerdown',e=>{dragX=e.clientX;acc=0;rubOnce()});
+addEventListener('pointermove',e=>{if(dragX===null)return;acc+=Math.abs(e.clientX-dragX);dragX=e.clientX;if(acc>140){acc=0;rubOnce()}});
+addEventListener('pointerup',()=>dragX=null);
+lamp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();rubOnce()}});
+addEventListener('keydown',e=>{if($('dlg').open||e.target.tagName==='INPUT'||phase==='start')return;
+  if(e.code==='Space'){e.preventDefault();if(phase==='idle'||phase==='rubbing')rubOnce();else if(phase==='speak')reveal();else if(phase==='result')next()}
+  if(phase==='reveal'){const m=golden?2:1;if(e.key==='1')result(2*m);if(e.key==='2')result(1*m);if(e.key==='0')result(0)}
+  if(e.key==='p'||e.key==='P')togglePause();if(e.key==='m'||e.key==='M')toggleSound()});
+
+/* ============ START SCREEN / MENUS ============ */
+function pickRow(id,vals,key,fmt){const el=$(id);el.querySelectorAll('button').forEach(b=>b.remove());vals.forEach(v=>{const b=document.createElement('button');b.textContent=fmt(v);b.className=S[key]===v?'sel':'';b.onclick=()=>{S[key]=v;save();pickRow(id,vals,key,fmt)};el.appendChild(b)})}
+pickRow('pTeams',[2,3,4,5,6],'n',v=>v);
+pickRow('pGame',[10,15,20,30],'gameMin',v=>v+' min');
+pickRow('pAns',[30,60,90],'secs',v=>v===90?'1.5 min':v===60?'1 min':'30 sec');
+function startGame(){au();S.teams.forEach(t=>t.score=0);S.turn=0;S.turns=0;S.gameLeft=S.gameMin*60;lastTurn=false;save();$('start').classList.add('hide');$('fin').classList.add('hide');buildLanes();idle()}
+$('bStart').onclick=startGame;
+$('bAgain').onclick=()=>{$('fin').classList.add('hide');$('start').classList.remove('hide');phase='start';pickRow('pTeams',[2,3,4,5,6],'n',v=>v)};
+$('bEnd').onclick=()=>{if(phase!=='start'&&confirmEnd())finale()};
+function confirmEnd(){return true}
+function togglePause(){if(phase==='start'||phase==='finale')return;paused=!paused;$('paused').classList.toggle('on',paused);$('bPause').textContent=paused?'▶ Resume':'⏸ Pause';if(paused)hush()}
+$('bPause').onclick=togglePause;$('paused').onclick=togglePause;
+function toggleSound(){S.sound=!S.sound;save();$('bSound').textContent=S.sound?'🔊 Sound on':'🔇 Sound off';if(AU.ctx)AU.out.gain.setTargetAtTime(S.sound?.55:0,AU.ctx.currentTime,.1);if(!S.sound)hush()}
+$('bSound').onclick=()=>{au();toggleSound()};$('bSound').textContent=S.sound?'🔊 Sound on':'🔇 Sound off';
+function show(h){$('dlgBody').innerHTML=h;$('dlg').showModal()}
+$('bRules').onclick=()=>show(`<h3>📜 How to play</h3><ul>
+<li>Teams take turns. The team on the glowing carpet <b>rubs the lamp 3 times</b>.</li>
+<li>The Genie reads a <b>situation</b>. The team makes a wish: <i>I wish …</i> or <i>If only …</i></li>
+<li>The team has <b>${mmss(S.secs)}</b> to answer. The teacher can show the answer at any time.</li>
+<li><b>Correct</b> = 2 points · <b>Almost</b> = 1 point · <b>Wrong</b> = another team can say it correctly and steal 1 point.</li>
+<li>✨ <b>Golden lamp</b> = double points. Every ${S.twistEvery||'–'} turns the Genie makes a <b>mistake</b> and you correct it.</li>
+<li>The game lasts <b>${S.gameMin} minutes</b>. When the time is up, the last turn is finished and the team with the most points wins.</li></ul>
+<h3>The rules of wish</h3><ul><li>Wish about NOW: <b>wish + past simple / could</b> → I wish I <b>had</b> more time.</li><li>Regret about the PAST: <b>wish + had + V3</b> → I wish I <b>had studied</b>.</li><li>Someone else should change: <b>wish + someone + would</b> → I wish my brother <b>would</b> stop.</li><li><b>If only</b> = a stronger wish, with the same tenses.</li></ul>
+<p><b>Keyboard:</b> <kbd>Space</kbd> next step · <kbd>1</kbd> correct · <kbd>2</kbd> almost · <kbd>0</kbd> wrong · <kbd>P</kbd> pause · <kbd>M</kbd> sound</p><div class="row"><button onclick="this.closest('dialog').close()">Close</button></div>`);
+$('bSet').onclick=()=>{show(`<h3>⚙️ Teams and settings</h3>
+<label>Number of teams <select id="sN">${[2,3,4,5,6].map(n=>`<option ${n===S.n?'selected':''}>${n}</option>`).join('')}</select></label>
+${S.teams.map((t,i)=>`<label>Team ${i+1} name <input id="tn${i}" value="${esc(t.name)}" maxlength="18"></label>`).join('')}
+${S.teams.map((t,i)=>i<S.n?`<label>${esc(t.name)}: points <input id="ts${i}" type="number" min="0" max="99" value="${t.score}" style="min-width:8vw"></label>`:'').join('')}
+<label>Time to answer <select id="sS">${[[30,'30 sec'],[60,'1 min'],[90,'1.5 min']].map(([v,l])=>`<option value="${v}" ${v===S.secs?'selected':''}>${l}</option>`).join('')}</select></label>
+<label>Game time left (minutes) <input id="sG" type="number" min="0" max="90" value="${Math.ceil(S.gameLeft/60)}" style="min-width:8vw"></label>
+<label>Genie’s mistake every <select id="sW">${[[0,'never'],[3,'3 turns'],[4,'4 turns'],[5,'5 turns']].map(([v,l])=>`<option value="${v}" ${v===S.twistEvery?'selected':''}>${l}</option>`).join('')}</select></label>
+<label>Golden lamp chance <select id="sC">${[0,10,15,25].map(n=>`<option value="${n}" ${n===S.goldChance?'selected':''}>${n}%</option>`).join('')}</select></label>
+<label>The Genie reads aloud <input type="checkbox" id="sV" ${S.voice?'checked':''} style="min-width:0;width:2.4vh;height:2.4vh"></label>
+<label>Soft background music <input type="checkbox" id="sM" ${S.music?'checked':''} style="min-width:0;width:2.4vh;height:2.4vh"></label>
+<div class="row"><button class="alt" onclick="this.closest('dialog').close()">Cancel</button><button id="sSave">Save</button></div>`);
+ $('sSave').onclick=()=>{S.n=+$('sN').value;S.teams.forEach((t,i)=>{t.name=($('tn'+i).value.trim()||t.name);const s=$('ts'+i);if(s)t.score=Math.max(0,+s.value||0)});S.secs=+$('sS').value;const gm=Math.max(0,+$('sG').value||0);S.gameLeft=gm*60;lastTurn=gm===0&&phase!=='start';S.twistEvery=+$('sW').value;S.goldChance=+$('sC').value;S.voice=$('sV').checked;S.music=$('sM').checked;if(AU.ctx)AU.mus.gain.value=S.music?.25:0;if(S.turn>=S.n)S.turn=0;save();$('dlg').close();buildLanes();if(phase==='idle')idle();drawClock();pickRow('pTeams',[2,3,4,5,6],'n',v=>v)}};
+drawClock();
+}
+</script>
+</body>
+</html>
