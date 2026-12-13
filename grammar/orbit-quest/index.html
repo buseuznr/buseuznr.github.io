@@ -104,7 +104,7 @@ main{flex:1;display:flex;min-height:0}
   <section class="screen on" id="setup">
     <div class="panel">
       <h2>Mission briefing 🛰️</h2>
-      <p class="tag">Six orbits, eighteen cards. Every team answers every card. Points push your rocket higher. Nobody is out.</p>
+      <p class="tag"><span id="howmany">Six orbits, eighteen cards.</span> Every team answers every card. Points push your rocket higher. Nobody is out.</p>
       <div class="row"><label>Teams</label><div id="tcount"></div></div>
       <div class="row"><label>Team names</label><div class="names" id="tnames"></div></div>
       <div class="row"><label>Mission time</label><div id="tlen"></div></div>
@@ -143,33 +143,20 @@ main{flex:1;display:flex;min-height:0}
 </div>
 <div class="banner" id="banner">⏰ Mission time is up: finish this card, then see the results!</div>
 <div class="foot">Prepared by Inst. Buse Uzuner</div>
+<script src="questions.js"></script>
 <script>
-const CATS=[
- {name:"Adjective or adverb?",col:"#38bdf8",q:[
-  ["The soup tastes ___ . (delicious / deliciously)","delicious","taste = linking verb → adjective."],
-  ["She looked ___ at the stranger. (suspicious / suspiciously)","suspiciously","look AT = an action (watch) → adverb. ‘She looked suspicious’ = she seemed."],
-  ["The plan sounds ___ , but it was ___ explained. (good / well · bad / badly)","good · badly","sounds = linking verb → adjective · explained (V3) → adverb."]]},
- {name:"Confused pairs",col:"#a78bfa",q:[
-  ["I’ve been feeling really tired ___ . (late / lately)","lately","lately = recently."],
-  ["This hotel is ___ recommended by travellers. (high / highly)","highly","highly = very / with praise."],
-  ["There was ___ any traffic, so we arrived ___ an hour early. (hard / hardly · near / nearly)","hardly · nearly","hardly any = almost no · nearly = almost."]]},
- {name:"Intensifiers",col:"#f472b6",q:[
-  ["This phone is ___ cheaper than that one. (very / much)","much","much / far / a lot + comparative. Never ‘very cheaper’."],
-  ["Which one is WRONG? far better · a lot better · very better · rather better","very better","‘very’ can’t go before a comparative: (very) much better ✅"],
-  ["This is ___ the most difficult question in the test. (by far / far / much more)","by far","by far + superlative."]]},
- {name:"As … as",col:"#34d399",q:[
-  ["Ali is taller than Can. → Can isn’t ___ Ali.","as / so tall as","more … than → not as … as (reverse the people!)."],
-  ["Rome is much more crowded than Verona. → Verona isn’t ___ Rome.","nearly as crowded as","much more → not nearly as."],
-  ["Nobody in the team runs as fast as Zeynep. → Zeynep runs ___ .","faster than anyone else in the team","no one … as … as = superlative = faster than anyone else."]]},
- {name:"Too / enough",col:"#fbbf24",q:[
-  ["The coffee is very hot. I can’t drink it. → The coffee is ___ to drink.","too hot (for me)","too + adjective + to V. No ‘it’ at the end!"],
-  ["He isn’t old enough to drive. → He is ___ to drive.","too young","not old enough = too young."],
-  ["The box was so heavy that we couldn’t lift it. → The box was too ___ .","heavy for us to lift","too … for sb to V · NOT ‘to lift it’."]]},
- {name:"Fix the mistake",col:"#fb923c",q:[
-  ["She speaks English very good.","She speaks English very well.","speaks = action → adverb: well."],
-  ["I want to drink cold something.","I want to drink something cold.","adjective AFTER something / anything / nothing."],
-  ["This exam is very easier than the last one.","much / far / a lot easier","never ‘very’ + comparative."]]}
-];
+// The questions live in questions.js (same folder). This reads and checks them.
+const CATS=(()=>{const D=window.ORBIT_QUESTIONS,bad=[];
+ if(!Array.isArray(D))bad.push("questions.js is missing, or a comma or quotation mark is out of place. Open it on GitHub and check the last thing you changed.");
+ else{if(D.length<2||D.length>6)bad.push("There are "+D.length+" orbits. Use 2 to 6.");
+  D.forEach((o,i)=>{const w="Orbit "+(i+1)+(o&&o.orbit?" (“"+o.orbit+"”)":"");
+   if(!o||typeof o.orbit!=="string"||!o.orbit.trim())bad.push(w+": the orbit name is missing.");
+   if(!o||!Array.isArray(o.cards)||o.cards.length!==3)bad.push(w+": needs exactly 3 cards, it has "+(o&&Array.isArray(o.cards)?o.cards.length:0)+".");
+   else o.cards.forEach((c,k)=>{["question","answer","note"].forEach(f=>{if(!c||typeof c[f]!=="string")bad.push(w+", card "+(k+1)+": “"+f+"” is missing.")})})})}
+ if(bad.length){document.addEventListener("DOMContentLoaded",()=>{const p=document.querySelector("#setup .panel");if(p)p.innerHTML="<h2>⚠️ The questions file has a problem</h2><ul>"+bad.map(b=>"<li>"+esc(b)+"</li>").join("")+"</ul>"});return []}
+ return D.map(o=>({name:o.orbit,col:o.colour||"#7dd3fc",q:o.cards.map(c=>[c.question,c.answer,c.note])}))})();
+const NCARDS=CATS.length*3;
+{const W=["","one","two","three","four","five","six"],h=document.getElementById("howmany");if(h&&CATS.length){const t=W[CATS.length]+" orbits, "+["","","six","nine","twelve","fifteen","eighteen"][CATS.length]+" cards.";h.textContent=t[0].toUpperCase()+t.slice(1)}}
 const VALS=[100,200,300];
 const KEY="orbit14";
 let S=null, snd=false, tick=null, aTimer=null, cur=null, paused=false;
@@ -196,7 +183,7 @@ function setup(){pills($("tcount"),[2,3,4,5,6,7,8],()=>nT,v=>v,v=>nT=v);pills($(
  const L=load();$("resume").style.display=L&&!L.over?"inline-block":"none"}
 setup();
 $("start").onclick=()=>{const names=[...$("tnames").querySelectorAll("input")].map((i,k)=>i.value.trim()||("Team "+(k+1)));
- const comet=Math.floor(Math.random()*18);S={names,scores:names.map(()=>0),used:[],comet,end:Date.now()+gLen*60000,aLen,over:false,timeUp:false};save();beep(520);startClock();showBoard()};
+ const comet=Math.floor(Math.random()*NCARDS);S={names,scores:names.map(()=>0),used:[],comet,end:Date.now()+gLen*60000,aLen,over:false,timeUp:false};save();beep(520);startClock();showBoard()};
 $("resume").onclick=()=>{S=load();if(!S)return;aLen=S.aLen||60;startClock();showBoard()};
 let armed=false;
 $("home").onclick=()=>{if(S&&!S.over&&!armed){armed=true;$("home").textContent="Click again to confirm";setTimeout(()=>{armed=false;$("home").textContent="⟲ New game"},2500);return}armed=false;$("home").textContent="⟲ New game";stopAll();S=null;try{localStorage.removeItem(KEY)}catch(e){}show("setup");setup();$("gclock").textContent="--:--"};
@@ -206,12 +193,12 @@ function startClock(){clearInterval(tick);tick=setInterval(()=>{if(!S)return;con
  if(ms===0&&!S.timeUp){S.timeUp=true;save();beep(330,.4);if($("card").classList.contains("on")){$("banner").style.display="block"}else finish()}},500)}
 function stopAll(){clearInterval(tick);clearInterval(aTimer)}
 // board
-function showBoard(){show("board");$("banner").style.display="none";const g=$("grid");g.innerHTML="";
- CATS.forEach(c=>{const d=document.createElement("div");d.className="cat";d.style.borderColor=c.col;d.innerHTML=`<span>${c.name}</span>`;g.appendChild(d)});
+function showBoard(){show("board");$("banner").style.display="none";const g=$("grid");g.innerHTML="";g.style.gridTemplateColumns=`repeat(${CATS.length},1fr)`;
+ CATS.forEach(c=>{const d=document.createElement("div");d.className="cat";d.style.borderColor=c.col;d.innerHTML=`<span>${esc(c.name)}</span>`;g.appendChild(d)});
  for(let r=0;r<3;r++)CATS.forEach((c,ci)=>{const id=ci*3+r,b=document.createElement("button");b.className="tile"+(S.used.includes(id)?" used":"");
   b.style.background=`linear-gradient(135deg,${c.col}33,#121a3d 70%)`;b.style.border=`2px solid ${c.col}`;b.innerHTML=`<span class="orb" style="background:radial-gradient(circle at 30% 30%,#fff,${c.col})"></span>${VALS[r]}`;
   b.onclick=()=>{if(!S.used.includes(id))openCard(id)};g.appendChild(b)});
- lanes();if(!S.reviewed&&(S.used.length===18||S.timeUp))setTimeout(finish,400)}
+ lanes();if(!S.reviewed&&(S.used.length===NCARDS||S.timeUp))setTimeout(finish,400)}
 function lanes(){const L=$("lanes");L.innerHTML="";const mx=Math.max(600,...S.scores);
  S.names.forEach((n,i)=>{const d=document.createElement("div");d.className="lane";const pct=Math.min(92,S.scores[i]/mx*92);
   d.innerHTML=`<div class="track"><div class="rocket" style="bottom:${pct}%">🚀</div></div><div class="sc">${S.scores[i]}</div><div class="nm" title="${esc(n)}">${esc(n)}</div>`;L.appendChild(d)})}
