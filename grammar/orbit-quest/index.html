@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbit Quest · Adjectives & Adverbs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070b1f;--ink:#eef2ff;--mut:#9aa6d6;--card:#121a3d;--line:#26326b;--gold:#ffd166;--good:#34d399;--half:#fbbf24;--bad:#f87171;--acc:#7dd3fc}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Outfit,system-ui,sans-serif;overflow:hidden}
+#sky{position:fixed;inset:0;z-index:0}
+.wrap{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:20px;padding:14px 28px;border-bottom:1px solid var(--line);background:rgba(7,11,31,.6);backdrop-filter:blur(6px)}
+header h1{margin:0;font-size:26px;font-weight:800;letter-spacing:.5px}
+header h1 span{color:var(--acc)}
+.clock{margin-left:auto;font-family:'Space Mono',monospace;font-size:28px;padding:6px 16px;border-radius:12px;background:#0c1330;border:1px solid var(--line)}
+.clock.low{color:var(--bad);border-color:var(--bad)}
+.hbtn{background:#0c1330;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 14px;font:600 16px Outfit,sans-serif;cursor:pointer}
+.hbtn:hover{border-color:var(--acc)}
+main{flex:1;display:flex;min-height:0}
+.screen{display:none;flex:1;min-height:0}
+.screen.on{display:flex}
+/* setup */
+#setup{align-items:center;justify-content:center}
+.panel{background:rgba(18,26,61,.92);border:1px solid var(--line);border-radius:24px;padding:36px 44px;width:min(900px,92vw);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.panel h2{margin:0 0 6px;font-size:44px}
+.panel .tag{color:var(--mut);margin:0 0 24px;font-size:19px}
+.row{display:flex;align-items:center;gap:14px;margin:16px 0;flex-wrap:wrap}
+.row label{width:150px;color:var(--mut);font-weight:600}
+.pill{background:#0c1330;border:2px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 18px;font:700 18px Outfit,sans-serif;cursor:pointer}
+.pill.on{border-color:var(--acc);background:#13305a}
+.names{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%}
+.names input{background:#0c1330;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 12px;font:600 16px Outfit,sans-serif;width:100%}
+.go{margin-top:22px;background:linear-gradient(90deg,#38bdf8,#818cf8);border:0;color:#050816;border-radius:14px;padding:16px 34px;font:800 22px Outfit,sans-serif;cursor:pointer}
+.go.sec{background:#0c1330;color:var(--ink);border:1px solid var(--line);margin-left:10px}
+.rules{color:var(--mut);font-size:16px;line-height:1.55;margin-top:18px}
+/* board */
+#board{gap:22px;padding:22px 28px}
+.grid{flex:1;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:auto repeat(3,1fr);gap:14px;min-width:0}
+.cat{display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:19px;padding:12px 8px;border-radius:14px;background:rgba(18,26,61,.85);border:1px solid var(--line);min-height:76px}
+.tile{position:relative;border:0;border-radius:18px;cursor:pointer;color:#fff;font:800 42px 'Space Mono',monospace;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:transform .15s}
+.tile:hover{transform:translateY(-3px)}
+.tile .orb{position:absolute;width:130px;height:130px;border-radius:50%;opacity:.35;right:-30px;bottom:-40px}
+.tile.used{opacity:.18;cursor:default;transform:none}
+.side{width:340px;display:flex;flex-direction:column;gap:12px}
+.side h3{margin:0;font-size:18px;color:var(--mut);letter-spacing:1px}
+.lanes{flex:1;display:flex;gap:10px;align-items:stretch;background:rgba(18,26,61,.7);border:1px solid var(--line);border-radius:18px;padding:14px 10px}
+.lane{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
+.track{flex:1;width:100%;position:relative;border-left:1px dashed #2c3a7a;margin-left:50%}
+.rocket{position:absolute;left:-18px;bottom:0;font-size:30px;transition:bottom .9s cubic-bezier(.2,.9,.2,1)}
+.lane .sc{font:700 18px 'Space Mono',monospace;margin-top:6px}
+.lane .nm{font-size:12px;color:var(--mut);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* card */
+#card{padding:22px 40px;gap:26px}
+.cmain{flex:1;display:flex;flex-direction:column;min-width:0}
+.chead{display:flex;align-items:center;gap:14px}
+.badge{padding:8px 16px;border-radius:999px;font-weight:800;font-size:18px;color:#050816}
+.comet{background:var(--gold);color:#3a2500;padding:8px 16px;border-radius:999px;font-weight:800;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 30px var(--gold)}}
+.q{font-size:clamp(34px,3.4vw,58px);font-weight:800;line-height:1.2;margin:34px 0 18px}
+.hint{color:var(--mut);font-size:22px}
+.ans{display:none;margin-top:26px;padding:22px 26px;border-radius:18px;background:rgba(52,211,153,.12);border:2px solid var(--good)}
+.ans.on{display:block;animation:pop .35s}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+.ans .a{font-size:40px;font-weight:800;color:var(--good)}
+.ans .w{font-size:22px;color:#d1fae5;margin-top:6px}
+.cside{width:360px;display:flex;flex-direction:column;align-items:center;gap:16px}
+.ring{position:relative;width:250px;height:250px}
+.ring svg{transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 84px 'Space Mono',monospace}
+.ring.done .t{color:var(--bad)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.big{background:#0c1330;border:2px solid var(--line);color:var(--ink);border-radius:14px;padding:12px 20px;font:800 19px Outfit,sans-serif;cursor:pointer}
+.big.pri{background:var(--acc);color:#050816;border-color:var(--acc)}
+.score{display:none;width:100%;flex-direction:column;gap:8px}
+.score.on{display:flex}
+.trow{display:flex;align-items:center;gap:8px;background:rgba(18,26,61,.85);border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.trow .n{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mk{border:2px solid var(--line);background:#0c1330;color:var(--ink);border-radius:9px;width:46px;height:36px;font:800 16px Outfit,sans-serif;cursor:pointer}
+.mk.g.on{background:var(--good);border-color:var(--good);color:#04241a}
+.mk.h.on{background:var(--half);border-color:var(--half);color:#3a2500}
+/* end */
+#end{align-items:center;justify-content:center}
+.pod{display:flex;flex-direction:column;gap:10px;margin:20px 0}
+.prow{display:flex;align-items:center;gap:16px;font-size:26px;background:#0c1330;border:1px solid var(--line);border-radius:14px;padding:10px 18px}
+.prow b{font-family:'Space Mono',monospace;margin-left:auto}
+.banner{position:fixed;left:50%;top:84px;transform:translateX(-50%);background:var(--gold);color:#3a2500;font-weight:800;padding:10px 22px;border-radius:999px;z-index:5;display:none}
+.foot{position:fixed;right:14px;bottom:8px;font-size:12px;color:#5d6aa3;z-index:2}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div class="wrap">
+<header>
+  <h1>🚀 Orbit <span>Quest</span></h1>
+  <span style="color:var(--mut)">Adjectives &amp; Adverbs · PREP-C Week 14</span>
+  <button class="hbtn" id="snd" title="Sound">🔇 Sound off</button>
+  <button class="hbtn" id="home" title="New game">⟲ New game</button>
+  <div class="clock" id="gclock">--:--</div>
+</header>
+<main>
+  <section class="screen on" id="setup">
+    <div class="panel">
+      <h2>Mission briefing 🛰️</h2>
+      <p class="tag">Six orbits, eighteen cards. Every team answers every card. Points push your rocket higher. Nobody is out.</p>
+      <div class="row"><label>Teams</label><div id="tcount"></div></div>
+      <div class="row"><label>Team names</label><div class="names" id="tnames"></div></div>
+      <div class="row"><label>Mission time</label><div id="tlen"></div></div>
+      <div class="row"><label>Answer time</label><div id="alen"></div></div>
+      <button class="go" id="start">Launch 🚀</button><button class="go sec" id="resume" style="display:none">Resume last game</button>
+      <p class="rules">How to play: a team picks a card · the timer starts · <b>every</b> team writes the answer on a mini board · reveal (you don’t have to wait for the timer) · tick ✓ (full points) or ½ (almost) for each team · one hidden ☄️ comet card is worth double. Keys: <b>Space</b> = reveal, <b>Esc</b> = back to the board.</p>
+    </div>
+  </section>
+  <section class="screen" id="board">
+    <div class="grid" id="grid"></div>
+    <div class="side"><h3>ALTITUDE</h3><div class="lanes" id="lanes"></div></div>
+  </section>
+  <section class="screen" id="card">
+    <div class="cmain">
+      <div class="chead"><span class="badge" id="cbadge"></span><span class="comet" id="ccomet" style="display:none">☄️ COMET CARD · DOUBLE POINTS</span></div>
+      <div class="q" id="cq"></div>
+      <div class="hint" id="chint"></div>
+      <div class="ans" id="cans"><div class="a" id="ca"></div><div class="w" id="cw"></div></div>
+    </div>
+    <div class="cside">
+      <div class="ring" id="ring"><svg width="250" height="250"><circle cx="125" cy="125" r="110" stroke="#1d2757" stroke-width="18" fill="none"/><circle id="arc" cx="125" cy="125" r="110" stroke="#7dd3fc" stroke-width="18" fill="none" stroke-linecap="round" stroke-dasharray="691" stroke-dashoffset="0"/></svg><div class="t" id="ct">60</div></div>
+      <div class="btns"><button class="big pri" id="reveal">Reveal answer</button><button class="big" id="pause">⏸ Pause</button></div>
+      <div class="score" id="score"></div>
+      <button class="big pri" id="award" style="display:none">Award points → board</button>
+    </div>
+  </section>
+  <section class="screen" id="end">
+    <div class="panel" style="text-align:center">
+      <h2>Mission complete 🌌</h2>
+      <p class="tag">Every team reached orbit. Final altitudes:</p>
+      <div class="pod" id="pod"></div>
+      <button class="go" id="again">Play again</button><button class="go sec" id="back">Back to the board</button>
+    </div>
+  </section>
+</main>
+</div>
+<div class="banner" id="banner">⏰ Mission time is up: finish this card, then see the results!</div>
+<div class="foot">Prepared by Inst. Buse Uzuner</div>
+<script>
+const CATS=[
+ {name:"Adjective or adverb?",col:"#38bdf8",q:[
+  ["The soup tastes ___ . (delicious / deliciously)","delicious","taste = linking verb → adjective."],
+  ["She looked ___ at the stranger. (suspicious / suspiciously)","suspiciously","look AT = an action (watch) → adverb. ‘She looked suspicious’ = she seemed."],
+  ["The plan sounds ___ , but it was ___ explained. (good / well · bad / badly)","good · badly","sounds = linking verb → adjective · explained (V3) → adverb."]]},
+ {name:"Confused pairs",col:"#a78bfa",q:[
+  ["I’ve been feeling really tired ___ . (late / lately)","lately","lately = recently."],
+  ["This hotel is ___ recommended by travellers. (high / highly)","highly","highly = very / with praise."],
+  ["There was ___ any traffic, so we arrived ___ an hour early. (hard / hardly · near / nearly)","hardly · nearly","hardly any = almost no · nearly = almost."]]},
+ {name:"Intensifiers",col:"#f472b6",q:[
+  ["This phone is ___ cheaper than that one. (very / much)","much","much / far / a lot + comparative. Never ‘very cheaper’."],
+  ["Which one is WRONG? far better · a lot better · very better · rather better","very better","‘very’ can’t go before a comparative: (very) much better ✅"],
+  ["This is ___ the most difficult question in the test. (by far / far / much more)","by far","by far + superlative."]]},
+ {name:"As … as",col:"#34d399",q:[
+  ["Ali is taller than Can. → Can isn’t ___ Ali.","as / so tall as","more … than → not as … as (reverse the people!)."],
+  ["Rome is much more crowded than Verona. → Verona isn’t ___ Rome.","nearly as crowded as","much more → not nearly as."],
+  ["Nobody in the team runs as fast as Zeynep. → Zeynep runs ___ .","faster than anyone else in the team","no one … as … as = superlative = faster than anyone else."]]},
+ {name:"Too / enough",col:"#fbbf24",q:[
+  ["The coffee is very hot. I can’t drink it. → The coffee is ___ to drink.","too hot (for me)","too + adjective + to V. No ‘it’ at the end!"],
+  ["He isn’t old enough to drive. → He is ___ to drive.","too young","not old enough = too young."],
+  ["The box was so heavy that we couldn’t lift it. → The box was too ___ .","heavy for us to lift","too … for sb to V · NOT ‘to lift it’."]]},
+ {name:"Fix the mistake",col:"#fb923c",q:[
+  ["She speaks English very good.","She speaks English very well.","speaks = action → adverb: well."],
+  ["I want to drink cold something.","I want to drink something cold.","adjective AFTER something / anything / nothing."],
+  ["This exam is very easier than the last one.","much / far / a lot easier","never ‘very’ + comparative."]]}
+];
+const VALS=[100,200,300];
+const KEY="orbit14";
+let S=null, snd=false, tick=null, aTimer=null, cur=null, paused=false;
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
+// sound (soft, off by default)
+let AC=null;
+function beep(f=660,d=.12,type="sine",v=.05){if(!snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+$("snd").onclick=()=>{snd=!snd;$("snd").textContent=snd?"🔈 Sound on":"🔇 Sound off";beep(880)};
+// sky
+const cv=$("sky"),cx=cv.getContext("2d");let stars=[];
+function sky(){cv.width=innerWidth;cv.height=innerHeight;stars=Array.from({length:220},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*1.4+.2,p:Math.random()*6}))}
+function drawSky(t){cx.fillStyle="#070b1f";cx.fillRect(0,0,cv.width,cv.height);
+ const g=cx.createRadialGradient(cv.width*.8,cv.height*.15,10,cv.width*.8,cv.height*.15,cv.width*.6);g.addColorStop(0,"rgba(129,140,248,.18)");g.addColorStop(1,"rgba(7,11,31,0)");cx.fillStyle=g;cx.fillRect(0,0,cv.width,cv.height);
+ for(const s of stars){cx.globalAlpha=.4+.6*Math.abs(Math.sin(t/1400+s.p));cx.fillStyle="#fff";cx.beginPath();cx.arc(s.x,s.y,s.r,0,7);cx.fill()}cx.globalAlpha=1;requestAnimationFrame(drawSky)}
+addEventListener("resize",sky);sky();requestAnimationFrame(drawSky);
+// setup
+let nT=4,gLen=20,aLen=60;
+function pills(el,vals,curv,fmt,set){el.innerHTML="";vals.forEach(v=>{const b=document.createElement("button");b.className="pill"+(v===curv()?" on":"");b.textContent=fmt(v);b.onclick=()=>{set(v);setup()};el.appendChild(b)})}
+function setup(){pills($("tcount"),[2,3,4,5,6,7,8],()=>nT,v=>v,v=>nT=v);pills($("tlen"),[15,20,25,30],()=>gLen,v=>v+" min",v=>gLen=v);pills($("alen"),[45,60,90],()=>aLen,v=>v+" s",v=>aLen=v);
+ const old=[...$("tnames").querySelectorAll("input")].map(i=>i.value);$("tnames").innerHTML="";
+ for(let i=0;i<nT;i++){const inp=document.createElement("input");inp.value=old[i]||("Team "+(i+1));inp.maxLength=18;$("tnames").appendChild(inp)}
+ const L=load();$("resume").style.display=L&&!L.over?"inline-block":"none"}
+setup();
+$("start").onclick=()=>{const names=[...$("tnames").querySelectorAll("input")].map((i,k)=>i.value.trim()||("Team "+(k+1)));
+ const comet=Math.floor(Math.random()*18);S={names,scores:names.map(()=>0),used:[],comet,end:Date.now()+gLen*60000,aLen,over:false,timeUp:false};save();beep(520);startClock();showBoard()};
+$("resume").onclick=()=>{S=load();if(!S)return;aLen=S.aLen||60;startClock();showBoard()};
+let armed=false;
+$("home").onclick=()=>{if(S&&!S.over&&!armed){armed=true;$("home").textContent="Click again to confirm";setTimeout(()=>{armed=false;$("home").textContent="⟲ New game"},2500);return}armed=false;$("home").textContent="⟲ New game";stopAll();S=null;try{localStorage.removeItem(KEY)}catch(e){}show("setup");setup();$("gclock").textContent="--:--"};
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
+// game clock
+function startClock(){clearInterval(tick);tick=setInterval(()=>{if(!S)return;const ms=Math.max(0,S.end-Date.now());const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60;$("gclock").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");$("gclock").classList.toggle("low",ms<120000);
+ if(ms===0&&!S.timeUp){S.timeUp=true;save();beep(330,.4);if($("card").classList.contains("on")){$("banner").style.display="block"}else finish()}},500)}
+function stopAll(){clearInterval(tick);clearInterval(aTimer)}
+// board
+function showBoard(){show("board");$("banner").style.display="none";const g=$("grid");g.innerHTML="";
+ CATS.forEach(c=>{const d=document.createElement("div");d.className="cat";d.style.borderColor=c.col;d.innerHTML=`<span>${c.name}</span>`;g.appendChild(d)});
+ for(let r=0;r<3;r++)CATS.forEach((c,ci)=>{const id=ci*3+r,b=document.createElement("button");b.className="tile"+(S.used.includes(id)?" used":"");
+  b.style.background=`linear-gradient(135deg,${c.col}33,#121a3d 70%)`;b.style.border=`2px solid ${c.col}`;b.innerHTML=`<span class="orb" style="background:radial-gradient(circle at 30% 30%,#fff,${c.col})"></span>${VALS[r]}`;
+  b.onclick=()=>{if(!S.used.includes(id))openCard(id)};g.appendChild(b)});
+ lanes();if(!S.reviewed&&(S.used.length===18||S.timeUp))setTimeout(finish,400)}
+function lanes(){const L=$("lanes");L.innerHTML="";const mx=Math.max(600,...S.scores);
+ S.names.forEach((n,i)=>{const d=document.createElement("div");d.className="lane";const pct=Math.min(92,S.scores[i]/mx*92);
+  d.innerHTML=`<div class="track"><div class="rocket" style="bottom:${pct}%">🚀</div></div><div class="sc">${S.scores[i]}</div><div class="nm" title="${esc(n)}">${esc(n)}</div>`;L.appendChild(d)})}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+// card
+function openCard(id){const ci=Math.floor(id/3),r=id%3,c=CATS[ci],[q,a,w]=c.q[r];cur={id,pts:VALS[r]*(id===S.comet?2:1),marks:S.names.map(()=>0)};
+ show("card");$("cbadge").textContent=c.name+" · "+cur.pts;$("cbadge").style.background=c.col;$("ccomet").style.display=id===S.comet?"inline-block":"none";
+ $("cq").textContent=q;$("chint").textContent="Every team: write your answer on your mini board.";$("ca").textContent=a;$("cw").textContent=w;$("cans").classList.remove("on");
+ $("score").classList.remove("on");$("award").style.display="none";$("reveal").style.display="";$("pause").style.display="";paused=false;$("pause").textContent="⏸ Pause";
+ if(id===S.comet)beep(990,.25,"triangle");else beep(700);runTimer(aLen)}
+function runTimer(sec){clearInterval(aTimer);let left=sec;const arc=$("arc"),ring=$("ring");ring.classList.remove("done");
+ const draw=()=>{$("ct").textContent=left;arc.style.strokeDashoffset=691*(1-left/sec);arc.style.stroke=left<=10?"#f87171":"#7dd3fc"};draw();
+ aTimer=setInterval(()=>{if(paused)return;left--;draw();if(left<=5&&left>0)beep(500,.06);if(left<=0){clearInterval(aTimer);ring.classList.add("done");beep(300,.3)}},1000)}
+$("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"▶ Resume":"⏸ Pause"};
+function reveal(){if(!cur)return;clearInterval(aTimer);$("cans").classList.add("on");$("reveal").style.display="none";$("pause").style.display="none";beep(880,.15);
+ const sc=$("score");sc.innerHTML="";S.names.forEach((n,i)=>{const row=document.createElement("div");row.className="trow";row.innerHTML=`<span class="n">${esc(n)}</span>`;
+  [["✓","g",2],["½","h",1]].forEach(([t,cl,v])=>{const b=document.createElement("button");b.className="mk "+cl;b.textContent=t;b.onclick=()=>{cur.marks[i]=cur.marks[i]===v?0:v;row.querySelectorAll(".mk").forEach(x=>x.classList.remove("on"));if(cur.marks[i])b.classList.add("on")};row.appendChild(b)});sc.appendChild(row)});
+ sc.classList.add("on");$("award").style.display=""}
+$("reveal").onclick=reveal;
+$("award").onclick=()=>{cur.marks.forEach((m,i)=>{S.scores[i]+=m===2?cur.pts:m===1?Math.round(cur.pts/2):0});S.used.push(cur.id);cur=null;save();beep(1046,.18,"triangle");showBoard()};
+addEventListener("keydown",e=>{if(!$("card").classList.contains("on"))return;if(e.code==="Space"&&$("reveal").style.display!=="none"){e.preventDefault();reveal()}
+ if(e.code==="Escape"){clearInterval(aTimer);cur=null;showBoard()}});
+function finish(){if(!S)return;S.over=true;save();clearInterval(tick);show("end");const ord=S.names.map((n,i)=>[n,S.scores[i]]).sort((a,b)=>b[1]-a[1]);
+ const med=["🥇","🥈","🥉"];$("pod").innerHTML=ord.map(([n,s],k)=>`<div class="prow">${med[k]||"⭐"} ${esc(n)}<b>${s}</b></div>`).join("");beep(784,.2);setTimeout(()=>beep(1046,.3),200)}
+$("again").onclick=()=>{S=null;try{localStorage.removeItem(KEY)}catch(e){}show("setup");setup()};
+$("back").onclick=()=>{S.over=false;S.reviewed=true;save();showBoard()};
+</script>
+</body>
+</html>
