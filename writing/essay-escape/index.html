@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Essay Escape · PREP-C Writing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1d24;--panel:#11303a;--line:#1f4b58;--ink:#eaf6f4;--mut:#9cc3c0;--brass:#e7b75f;--ok:#34d399;--half:#fbbf24;--no:#f87171;--acc:#5eead4}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Outfit,system-ui,sans-serif;overflow:hidden}
+body{background:radial-gradient(1200px 700px at 80% -10%,#174652 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#1b3a2f 0%,transparent 60%),var(--bg)}
+.wrap{height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:18px;padding:12px 26px;border-bottom:1px solid var(--line);background:rgba(8,22,28,.7)}
+header h1{margin:0;font:400 26px Bungee,sans-serif;color:var(--brass);letter-spacing:1px}
+header .sub{color:var(--mut)}
+.hb{background:#0d2730;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 14px;font:600 16px Outfit,sans-serif;cursor:pointer}
+.hb:hover{border-color:var(--acc)}
+.code{margin-left:auto;display:flex;gap:6px}
+.code span{width:40px;height:46px;border-radius:8px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font:400 26px Bungee,sans-serif;color:#33555c}
+.code span.on{border-color:var(--brass);color:var(--brass);background:#1b2c22;box-shadow:0 0 14px #e7b75f55}
+main{flex:1;display:flex;min-height:0}
+.screen{display:none;flex:1;min-height:0}
+.screen.on{display:flex}
+.side{width:300px;padding:18px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:10px;background:rgba(8,22,28,.45)}
+.side h3{margin:0;font:400 16px Bungee,sans-serif;color:var(--mut);letter-spacing:1px}
+.team{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.team .r{display:flex;justify-content:space-between;font-weight:700}
+.bar{height:8px;border-radius:6px;background:#0b2229;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--brass));transition:width .8s}
+/* setup */
+#setup{align-items:center;justify-content:center}
+.panel{background:rgba(17,48,58,.95);border:1px solid var(--line);border-radius:22px;padding:32px 42px;width:min(920px,94vw);box-shadow:0 30px 80px #0008}
+.panel h2{margin:0 0 6px;font:400 40px Bungee,sans-serif;color:var(--brass)}
+.panel .tag{margin:0 0 18px;color:var(--mut);font-size:19px;line-height:1.45}
+.row{display:flex;align-items:center;gap:12px;margin:14px 0;flex-wrap:wrap}
+.row label{width:150px;color:var(--mut);font-weight:600}
+.pill{background:#0d2730;border:2px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 18px;font:700 18px Outfit,sans-serif;cursor:pointer}
+.pill.on{border-color:var(--acc);background:#12424a}
+.names{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%}
+.names input{background:#0d2730;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:9px 12px;font:600 16px Outfit,sans-serif;width:100%}
+.go{margin-top:18px;background:linear-gradient(90deg,var(--acc),var(--brass));border:0;color:#062026;border-radius:14px;padding:15px 34px;font:800 22px Outfit,sans-serif;cursor:pointer}
+.go.sec{background:#0d2730;color:var(--ink);border:1px solid var(--line);margin-left:10px}
+/* map */
+#map .inner{flex:1;padding:26px 30px;display:flex;flex-direction:column;gap:18px;min-width:0}
+#map h2{margin:0;font:400 30px Bungee,sans-serif;color:var(--brass)}
+#map .tip{margin:0;color:var(--mut);font-size:18px}
+.doors{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.door{position:relative;border:0;cursor:pointer;border-radius:26px 26px 12px 12px;padding:22px 16px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;color:var(--ink);background:linear-gradient(180deg,#24505c,#143640);box-shadow:inset 0 0 0 3px #2c6170;transition:transform .15s}
+.door:hover{transform:translateY(-4px)}
+.door .lock{font-size:56px}
+.door .num{font:400 20px Bungee,sans-serif;color:var(--brass)}
+.door .nm{font:800 22px Outfit,sans-serif;text-align:center}
+.door .sk{font-size:15px;color:var(--mut);text-align:center}
+.door.done{background:linear-gradient(180deg,#2a4a2f,#173322);box-shadow:inset 0 0 0 3px var(--ok)}
+.door.locked{opacity:.45;cursor:not-allowed}
+/* room */
+#room .inner{flex:1;padding:22px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.rhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.rbadge{font:400 18px Bungee,sans-serif;color:#062026;background:var(--brass);padding:6px 14px;border-radius:10px}
+.dots{display:flex;gap:6px}
+.dots i{width:14px;height:14px;border-radius:50%;background:#1f4b58}
+.dots i.cur{background:var(--acc)}
+.dots i.dn{background:var(--ok)}
+.gold{background:var(--brass);color:#3a2500;padding:6px 14px;border-radius:999px;font-weight:800;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 26px var(--brass)}}
+.cbody{flex:1;display:flex;gap:26px;min-height:0}
+.cmain{flex:1;display:flex;flex-direction:column;gap:14px;min-width:0;overflow:auto}
+.task{margin:0;color:var(--acc);font:800 20px Outfit,sans-serif;letter-spacing:.5px;text-transform:uppercase}
+.q{margin:0;font-size:clamp(28px,2.6vw,44px);font-weight:800;line-height:1.25}
+.lines{display:flex;flex-direction:column;gap:8px}
+.lines p{margin:0;background:rgba(17,48,58,.9);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:clamp(17px,1.35vw,24px);line-height:1.35}
+.lines b{color:var(--brass);margin-right:8px}
+.ans{display:none;background:rgba(52,211,153,.12);border:2px solid var(--ok);border-radius:16px;padding:16px 20px}
+.ans.on{display:block;animation:pop .35s}
+@keyframes pop{from{transform:scale(.97);opacity:0}}
+.ans .a{font-size:clamp(22px,2vw,34px);font-weight:800;color:var(--ok);white-space:pre-line}
+.ans .w{font-size:clamp(17px,1.3vw,22px);color:#d1fae5;margin-top:6px;white-space:pre-line}
+.cside{width:300px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.ring{position:relative;width:200px;height:200px}
+.ring svg{transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 60px Bungee,sans-serif}
+.ring.done .t{color:var(--no)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.big{background:#0d2730;border:2px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 16px;font:800 17px Outfit,sans-serif;cursor:pointer}
+.big.pri{background:var(--acc);color:#062026;border-color:var(--acc)}
+.marks{display:none;width:100%;flex-direction:column;gap:6px}
+.marks.on{display:flex}
+.trow{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 8px}
+.trow .n{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mk{border:2px solid var(--line);background:#0d2730;color:var(--ink);border-radius:8px;width:44px;height:34px;font:800 16px Outfit,sans-serif;cursor:pointer}
+.mk.g.on{background:var(--ok);border-color:var(--ok);color:#04241a}
+.mk.h.on{background:var(--half);border-color:var(--half);color:#3a2500}
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(4,14,18,.96);display:none;align-items:center;justify-content:center;z-index:9}
+.ov.on{display:flex}
+.ovc{text-align:center;animation:pop .4s}
+.ovc .big1{font-size:120px}
+.ovc h2{font:400 48px Bungee,sans-serif;color:var(--brass);margin:8px 0}
+.ovc p{font-size:24px;color:var(--mut);margin:6px 0 20px}
+.letter{display:inline-block;font:400 110px Bungee,sans-serif;color:var(--brass);border:4px solid var(--brass);border-radius:18px;padding:0 30px;margin:10px 0;box-shadow:0 0 40px #e7b75f66}
+.pod{display:flex;flex-direction:column;gap:8px;margin:16px auto;width:min(560px,90vw)}
+.prow{display:flex;align-items:center;gap:14px;font-size:24px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px}
+.prow b{margin-left:auto;font-family:Bungee}
+.mine{display:none;width:100%;min-height:90px;background:#0d2730;border:2px solid var(--line);border-radius:14px;color:var(--ink);font:500 20px Outfit,sans-serif;padding:12px 14px;resize:vertical}
+.solo .mine{display:block}
+.self{display:none;width:100%;flex-direction:column;gap:8px;align-items:stretch}
+.self p{margin:0;text-align:center;color:var(--mut);font-weight:700}
+.self.on{display:flex}
+.big.sg{background:var(--ok);border-color:var(--ok);color:#04241a}.big.sh{background:var(--half);border-color:var(--half);color:#3a2500}
+.solo .ring,.solo #pause,.solo #more{display:none!important}
+.solo-only{display:none}.solomode .solo-only{display:flex}.solomode .team-only{display:none}
+.myscore{display:none;font:400 20px Bungee,sans-serif;color:var(--brass)}
+.solo .myscore{display:inline}
+.cert{background:var(--panel);border:2px solid var(--brass);border-radius:18px;padding:18px 24px;margin:14px auto;max-width:520px;font-size:22px;line-height:1.5}
+@media (max-width:900px){
+ header{flex-wrap:wrap;padding:10px 14px;gap:8px}header .sub{display:none}header h1{font-size:20px}
+ .hb{padding:6px 10px;font-size:14px}.code{margin-left:0}.code span{width:30px;height:36px;font-size:18px}
+ .side{display:none}
+ #map .inner,#room .inner{padding:14px}
+ .doors{grid-template-columns:1fr;gap:10px}.door{flex-direction:row;justify-content:flex-start;padding:12px 16px;border-radius:14px}.door .lock{font-size:34px}.door .sk{display:none}
+ .cbody{flex-direction:column;gap:12px}.cside{width:100%}
+ .ring{display:none}
+ .panel{padding:20px}.panel h2{font-size:26px}.names{grid-template-columns:1fr 1fr}
+ .ovc .big1{font-size:70px}.ovc h2{font-size:30px}.letter{font-size:70px}
+ html,body{overflow:auto}.wrap{min-height:100%;height:auto}
+ .foot{position:static;text-align:center;padding:12px}
+}
+.foot{position:fixed;right:12px;bottom:6px;font-size:12px;color:#4d7a80}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>🗝️ Essay Escape</h1>
+  <span class="sub">PREP-C Writing · Online or face-to-face?</span>
+  <button class="hb" id="snd">🔇 Sound off</button>
+  <button class="hb" id="mapb">🗺️ Doors</button>
+  <button class="hb" id="newb">⟲ New game</button>
+  <span class="myscore" id="myscore"></span><div class="code" id="code"></div>
+</header>
+<main>
+  <section class="screen on" id="setup">
+    <div class="panel">
+      <h2>You are locked in the exam hall 🔒</h2>
+      <p class="tag">Five doors, five essay skills. Open every door to find the code word and escape. <b>Class game:</b> every team answers every card on a mini board. <b>Alone:</b> play on your own phone, write your answer, check it and score yourself honestly. Points for every right answer, half points for almost. Nobody is out. One 🗝️ golden key card in each room is worth double.</p>
+      <div class="row"><label>How to play</label><div id="mode"></div></div>
+      <div class="row solo-only"><label>Your name</label><input id="myname" maxlength="24" placeholder="Name Surname" style="background:#0d2730;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:10px 14px;font:600 18px Outfit,sans-serif;width:min(420px,100%)"></div>
+      <div class="row team-only"><label>Teams</label><div id="tcount"></div></div>
+      <div class="row team-only"><label>Team names</label><div class="names" id="tnames"></div></div>
+      <div class="row team-only"><label>Answer time</label><div id="alen"></div></div>
+      <button class="go" id="start">Enter the hall 🗝️</button><button class="go sec" id="resume" style="display:none">Resume saved game</button>
+    </div>
+  </section>
+  <section class="screen" id="map">
+    <div class="inner">
+      <h2>Choose the next door</h2>
+      <p class="tip">Doors open in order. Lesson 1: doors 1–2 · Lesson 2: doors 3–5. The game saves itself, so you can come back after the break.</p>
+      <div class="doors" id="doors"></div>
+    </div>
+    <div class="side"><h3>TEAMS</h3><div id="teams1"></div></div>
+  </section>
+  <section class="screen" id="room">
+    <div class="inner">
+      <div class="rhead"><span class="rbadge" id="rbadge"></span><div class="dots" id="dots"></div><span class="gold" id="gold" style="display:none">🗝️ GOLDEN KEY · DOUBLE POINTS</span></div>
+      <div class="cbody">
+        <div class="cmain">
+          <p class="task" id="task"></p>
+          <p class="q" id="q"></p>
+          <div class="lines" id="lines"></div>
+          <textarea id="mine" class="mine" placeholder="Write your answer here first, then press Check."></textarea>
+          <div class="ans" id="ans"><div class="a" id="a"></div><div class="w" id="w"></div></div>
+        </div>
+        <div class="cside">
+          <div class="ring" id="ring"><svg width="200" height="200"><circle cx="100" cy="100" r="86" stroke="#123842" stroke-width="16" fill="none"/><circle id="arc" cx="100" cy="100" r="86" stroke="#5eead4" stroke-width="16" fill="none" stroke-linecap="round" stroke-dasharray="540" stroke-dashoffset="0"/></svg><div class="t" id="tm">60</div></div>
+          <div class="btns"><button class="big pri" id="rev">Reveal answer</button><button class="big" id="pause">⏸ Pause</button><button class="big" id="more">+30 s</button></div>
+          <div class="marks" id="marks"></div>
+          <div class="self" id="self"><p>Was your answer right?</p><button class="big sg" data-v="2">✓ I got it</button><button class="big sh" data-v="1">½ Almost</button><button class="big sn" data-v="0">✗ Not yet</button></div>
+          <button class="big pri" id="award" style="display:none">Award points → next</button>
+        </div>
+      </div>
+    </div>
+    <div class="side"><h3>TEAMS</h3><div id="teams2"></div></div>
+  </section>
+</main>
+</div>
+<div class="ov" id="ovDoor"><div class="ovc"><div class="big1">🔓</div><h2 id="odT">Door opened!</h2><p>Your code letter:</p><div class="letter" id="odL">E</div><p id="odS"></p><button class="go" id="odGo">Back to the doors</button></div></div>
+<div class="ov" id="ovEnd"><div class="ovc"><div class="big1">🎉</div><h2>E · S · S · A · Y</h2><p id="endMsg">Code word found. Every team escaped the exam hall!</p><div class="pod" id="pod"></div><button class="go" id="endB">Back to the doors</button></div></div>
+<div class="foot">Prepared by Inst. Buse Uzuner</div>
+<script>
+const ROOMS=[
+{name:"Thesis Doctor",skill:"Is it a good thesis?",letter:"E",gold:5,cards:[
+ {task:"✅ or ❌? If ❌, say the problem.",q:"In my opinion, online classes are bad.",a:"❌ Not a good thesis",w:"Two problems: first person (‘In my opinion’) and NO reasons. ‘Bad’ is also too vague."},
+ {task:"✅ or ❌? If ❌, say the problem.",q:"There are both advantages and disadvantages of online classes.",a:"❌ Not a good thesis",w:"It does not CHOOSE a side. The question asks: which viewpoint do you agree with?"},
+ {task:"✅ or ❌? If ❌, say the problem.",q:"Are online classes really as effective as face-to-face classes?",a:"❌ Not a good thesis",w:"A thesis is an answer, not a question."},
+ {task:"✅ or ❌? If ❌, say the problem.",q:"Online classes have become very popular in recent years.",a:"❌ Not a thesis",w:"This is a general statement: a good FIRST sentence for the introduction, but it gives no opinion and no reasons."},
+ {task:"✅ or ❌? If ❌, say the problem.",q:"Face-to-face classes are more effective than online classes because students face fewer distractions, communicate with teachers more easily and build stronger friendships.",a:"✅ A good thesis",w:"It chooses one side, gives three reasons and has no I / we / you."},
+ {task:"🗝️ Golden key · Fix it! Write a good thesis.",q:"I think we learn better at school because it’s better.",a:"However, there are several reasons why face-to-face education is more effective: fewer distractions, easier communication with teachers and stronger friendships.",w:"Problems: I / we, a circular reason (‘better because it’s better’), no real reasons.\nAny thesis with one side + three reasons + no I / we / you gets full points."}
+]},
+{name:"Idea Lab",skill:"Reasons and examples",letter:"S",gold:1,cards:[
+ {task:"Reason, support or example? Label A, B and C.",q:"Put each sentence in the right box.",lines:["<b>A</b> Students can ask questions immediately in a real classroom.","<b>B</b> Face-to-face classes make communication with teachers easier.","<b>C</b> For instance, when a student does not understand a formula, the teacher can explain it again at the board."],a:"A = support · B = reason · C = example",w:"The reason is the big idea (topic sentence). Support explains it. The example shows it in a real situation."},
+ {task:"🗝️ Golden key · Make it SPECIFIC!",q:"Upgrade this weak example:",lines:["“For example, students do other things at home.”"],a:"For example, during an online lesson, many students turn off their cameras and check social media or play games on their phones.",w:"A strong example answers: WHO? WHEN? WHAT exactly? Full points for any specific, realistic example."},
+ {task:"Make it SPECIFIC!",q:"Upgrade this weak example:",lines:["“For instance, friendship is important.”"],a:"For instance, students who sit together in class often form study groups and help each other prepare for exams.",w:"Show the friendship in action. Full points for a specific, realistic example."},
+ {task:"Idea race: 60 seconds!",q:"Write as many DIFFERENT reasons as you can why face-to-face classes are better.",a:"fewer distractions · easier communication with teachers · stronger friendships · more speaking practice · no internet or technical problems · less screen time · more discipline and routine",w:"Teacher: full points for 3+ good reasons, half points for 2."},
+ {task:"Which reason is too WEAK for an academic essay?",q:"Choose one.",lines:["<b>a</b> Students face fewer distractions.","<b>b</b> Communication with teachers is easier.","<b>c</b> The school cafeteria has delicious food.","<b>d</b> Students build stronger friendships."],a:"c · the cafeteria",w:"It is not about LEARNING, and it is a personal preference. A Prof essay needs serious, general reasons."}
+]},
+{name:"Paragraph Puzzle",skill:"Paragraph order and unity",letter:"S",gold:0,cards:[
+ {task:"🗝️ Golden key · Put the paragraph in order.",q:"Write the letters in the right order (6 sentences).",lines:["<b>A</b> For example, during an online class, a student may turn off the camera and check social media on the phone.","<b>B</b> As a result, students learn more in face-to-face lessons.","<b>C</b> The first reason why face-to-face classes are more effective is that students face fewer distractions.","<b>D</b> In addition, family members or noise from the street can interrupt the lesson.","<b>E</b> At home, there are many things that can take students’ attention away from the lesson.","<b>F</b> In a real classroom, however, the teacher can see every student, so students usually stay focused."],a:"C – E – A – D – F – B",w:"Topic sentence (C) → support (E) → example (A) → second support (D) → contrast with the classroom (F) → result (B).\nHalf points if only the first and last sentences are right."},
+ {task:"Odd one out: which sentence does NOT belong?",q:"Find the sentence that breaks the paragraph’s unity.",lines:["<b>1</b> Another reason is that students can communicate with teachers more easily in a real classroom.","<b>2</b> When students do not understand a topic, they can raise their hands and ask a question immediately.","<b>3</b> Online platforms are produced by large technology companies.","<b>4</b> Teachers can also see students’ faces and notice when they are confused.","<b>5</b> Therefore, problems are solved quickly."],a:"Sentence 3",w:"It is about technology companies, not about communication with teachers. Every sentence must support the topic sentence."},
+ {task:"Choose the best topic sentence.",q:"The paragraph continues: “Students spend hours together every day … They form study groups … These friendships help them feel happy at university.”",lines:["<b>a</b> Friends are important in life.","<b>b</b> Finally, face-to-face classes help students build strong friendships.","<b>c</b> I made many friends at university.","<b>d</b> Online classes have some advantages."],a:"b",w:"a is too general · c is first person · d is the opposite side. b links to the thesis and names the reason."}
+]},
+{name:"Red Pen",skill:"Common language mistakes",letter:"A",gold:6,cards:[
+ {task:"Find the mistake and fix it.",q:"In nowadays, many universities offer online classes.",a:"Nowadays, many universities offer online classes.",w:"‘Nowadays’ never takes ‘in’."},
+ {task:"Find the mistake and fix it.",q:"Face-to-face classes are better. Because students can ask questions.",a:"Face-to-face classes are better because students can ask questions.",w:"A ‘because’ clause cannot be a sentence on its own (a fragment). Join the two parts."},
+ {task:"Find the mistake and fix it.",q:"There is many distractions at home.",a:"There are many distractions at home.",w:"distractions = plural → there ARE."},
+ {task:"Find the mistake and fix it.",q:"Teachers can give students an important informations.",a:"Teachers can give students important information.",w:"‘information’ is uncountable: no ‘an’, no ‘-s’."},
+ {task:"Find the mistake and fix it.",q:"Online classes are more easier for some students.",a:"Online classes are easier for some students.",w:"easy → easier. Never ‘more’ + ‘-er’."},
+ {task:"Find the mistake and fix it.",q:"We can communicate with our teachers better in class.",a:"Students can communicate with their teachers better in class.",w:"No I / we / you in an academic essay → use ‘students’, ‘people’ or ‘learners’."},
+ {task:"🗝️ Golden key · Find the mistake and fix it.",q:"A student who has a question he can ask it immediately.",a:"A student who has a question can ask it immediately.",w:"Double subject: ‘a student’ and ‘he’. Delete ‘he’."},
+ {task:"Find the mistake and fix it.",q:"Students can not concentrate because of they are at home.",a:"Students cannot concentrate because they are at home.",w:"because + subject + verb · because of + noun (because of noise). Also: ‘cannot’ is one word."}
+]},
+{name:"The Last Door",skill:"Academic voice",letter:"Y",gold:2,cards:[
+ {task:"Make it academic: no I / we / you.",q:"I think online classes are boring.",a:"Online classes can be boring for many students.",w:"Remove ‘I think’. Make the claim about students in general."},
+ {task:"Make it academic: no I / we / you.",q:"You can’t ask questions easily in online classes.",a:"Students cannot ask questions easily in online classes.",w:"you → students · can’t → cannot (no contractions in essays)."},
+ {task:"🗝️ Golden key · Make it academic.",q:"We all know that teachers are super important for us.",a:"Teachers play an important role in students’ learning.",w:"No ‘we all know’, no ‘super’ (informal), no ‘us’."}
+]}
+];
+const KEY="escape14";
+let MODE="team";let S=null,snd=false,cur=null,aT=null,left=0,paused=false,armed=false,aLen=90,nT=4;
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}}
+let AC=null;function beep(f=660,d=.12,t="sine",v=.05){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+$("snd").onclick=()=>{snd=!snd;$("snd").textContent=snd?"🔈 Sound on":"🔇 Sound off";beep(880)};
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
+function pills(el,vals,get,fmt,set){el.innerHTML="";vals.forEach(v=>{const b=document.createElement("button");b.className="pill"+(v===get()?" on":"");b.textContent=fmt(v);b.onclick=()=>{set(v);setup()};el.appendChild(b)})}
+function setup(){pills($("mode"),["team","solo"],()=>MODE,v=>v==="team"?"👩‍🏫 Class game (teams)":"📱 Alone, on my phone",v=>MODE=v);document.body.classList.toggle("solomode",MODE==="solo");pills($("tcount"),[2,3,4,5,6,7,8],()=>nT,v=>v,v=>nT=v);pills($("alen"),[60,90,120],()=>aLen,v=>v+" s",v=>aLen=v);
+ const old=[...$("tnames").querySelectorAll("input")].map(i=>i.value);$("tnames").innerHTML="";
+ for(let i=0;i<nT;i++){const inp=document.createElement("input");inp.value=old[i]||("Team "+(i+1));inp.maxLength=18;$("tnames").appendChild(inp)}
+ const L=load();$("resume").style.display=L?"inline-block":"none";codeBar()}
+function codeBar(){$("code").innerHTML=ROOMS.map((r,i)=>`<span class="${S&&S.done.includes(i)?"on":""}">${S&&S.done.includes(i)?r.letter:"?"}</span>`).join("")}
+$("start").onclick=()=>{if(MODE==="solo"){const nm=$("myname").value.trim();if(!nm){$("myname").focus();$("myname").style.borderColor="#f87171";return}S={solo:true,names:[nm],scores:[0],done:[],prog:{},aLen:90};save();applyMode();beep(520);showMap();return}const names=[...$("tnames").querySelectorAll("input")].map((x,k)=>x.value.trim()||("Team "+(k+1)));S={names,scores:names.map(()=>0),done:[],prog:{},aLen};save();beep(520);showMap()};
+$("resume").onclick=()=>{S=load();if(!S)return;aLen=S.aLen||90;applyMode();showMap()};
+function applyMode(){document.body.classList.toggle("solo",!!(S&&S.solo))}
+function myScore(){if(S&&S.solo)$("myscore").textContent="⭐ "+S.scores[0]}
+$("newb").onclick=()=>{if(S&&!armed){armed=true;$("newb").textContent="Click again to confirm";setTimeout(()=>{armed=false;$("newb").textContent="⟲ New game"},2500);return}
+ armed=false;$("newb").textContent="⟲ New game";clearInterval(aT);S=null;try{localStorage.removeItem(KEY)}catch(e){}applyMode();show("setup");setup()};
+$("mapb").onclick=()=>{if(S){clearInterval(aT);showMap()}};
+function teams(){myScore();const mx=Math.max(400,...S.scores);const h=S.names.map((n,i)=>`<div class="team"><div class="r"><span>${esc(n)}</span><span>${S.scores[i]}</span></div><div class="bar"><i style="width:${S.scores[i]/mx*100}%"></i></div></div>`).join("");$("teams1").innerHTML=h;$("teams2").innerHTML=h}
+function showMap(){show("map");codeBar();teams();const D=$("doors");D.innerHTML="";
+ ROOMS.forEach((r,i)=>{const done=S.done.includes(i),open=i===0||S.done.includes(i-1)||done;const b=document.createElement("button");b.className="door"+(done?" done":open?"":" locked");
+  b.innerHTML=`<span class="num">DOOR ${i+1}</span><span class="lock">${done?"🔓":open?"🚪":"🔒"}</span><span class="nm">${r.name}</span><span class="sk">${r.skill} · ${r.cards.length} cards</span>`;
+  b.onclick=()=>{if(open)enter(i)};D.appendChild(b)})}
+function enter(ri){const p=S.prog[ri]||0;cur={ri,ci:Math.min(p,ROOMS[ri].cards.length-1)};show("room");card()}
+function card(){const r=ROOMS[cur.ri],c=r.cards[cur.ci];cur.marks=S.names.map(()=>0);cur.gold=cur.ci===r.gold;
+ $("rbadge").textContent=`DOOR ${cur.ri+1} · ${r.name.toUpperCase()}`;$("dots").innerHTML=r.cards.map((_,k)=>`<i class="${k<cur.ci?"dn":k===cur.ci?"cur":""}"></i>`).join("");
+ $("gold").style.display=cur.gold?"inline-block":"none";$("task").textContent=c.task.replace("🗝️ Golden key · ","");$("q").textContent=c.q;
+ $("lines").innerHTML=(c.lines||[]).map(l=>`<p>${l}</p>`).join("");$("a").textContent=c.a;$("w").textContent=c.w;$("ans").classList.remove("on");
+ $("marks").classList.remove("on");$("self").classList.remove("on");$("mine").value="";$("rev").textContent=S.solo?"Check answer":"Reveal answer";$("award").style.display="none";$("rev").style.display="";$("pause").style.display="";$("more").style.display="";teams();
+ beep(cur.gold?990:700,.15,cur.gold?"triangle":"sine");timer(aLen)}
+function timer(sec){clearInterval(aT);left=sec;paused=false;$("pause").textContent="⏸ Pause";const total=sec;$("ring").classList.remove("done");
+ const draw=()=>{$("tm").textContent=left;$("arc").style.strokeDashoffset=540*(1-left/Math.max(total,left));$("arc").style.stroke=left<=10?"#f87171":"#5eead4"};draw();
+ aT=setInterval(()=>{if(paused)return;left--;draw();if(left<=5&&left>0)beep(500,.06);if(left<=0){clearInterval(aT);$("ring").classList.add("done");beep(300,.3)}},1000)}
+$("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"▶ Resume":"⏸ Pause"};
+$("more").onclick=()=>{const t=left+30;timer(t)};
+function reveal(){clearInterval(aT);$("ans").classList.add("on");setTimeout(()=>$("ans").scrollIntoView({behavior:"smooth",block:"end"}),50);$("rev").style.display="none";$("pause").style.display="none";$("more").style.display="none";beep(880,.15);
+ const M=$("marks");M.innerHTML="";S.names.forEach((n,i)=>{const row=document.createElement("div");row.className="trow";row.innerHTML=`<span class="n">${esc(n)}</span>`;
+  [["✓","g",2],["½","h",1]].forEach(([t,cl,v])=>{const b=document.createElement("button");b.className="mk "+cl;b.textContent=t;b.onclick=()=>{cur.marks[i]=cur.marks[i]===v?0:v;row.querySelectorAll(".mk").forEach(x=>x.classList.remove("on"));if(cur.marks[i])b.classList.add("on")};row.appendChild(b)});M.appendChild(row)});
+ if(S.solo){$("self").classList.add("on");return}M.classList.add("on");$("award").style.display=""}
+$("rev").onclick=reveal;
+document.querySelectorAll("#self .big").forEach(b=>b.onclick=()=>{cur.marks[0]=+b.dataset.v;$("award").onclick()});
+$("award").onclick=()=>{const pts=cur.gold?200:100;cur.marks.forEach((m,i)=>{S.scores[i]+=m===2?pts:m===1?pts/2:0});const r=ROOMS[cur.ri];
+ S.prog[cur.ri]=cur.ci+1;beep(1046,.15,"triangle");
+ if(cur.ci+1>=r.cards.length){if(!S.done.includes(cur.ri))S.done.push(cur.ri);save();codeBar();teams();doorOpen(cur.ri)}else{cur.ci++;save();card()}};
+function doorOpen(ri){const r=ROOMS[ri];$("odT").textContent=`Door ${ri+1} opened!`;$("odL").textContent=r.letter;$("odS").textContent=`${S.done.length} of 5 letters found`;$("ovDoor").classList.add("on");beep(784,.2);setTimeout(()=>beep(1175,.3),180)}
+$("odGo").onclick=()=>{$("ovDoor").classList.remove("on");if(S.done.length===ROOMS.length)finish();else showMap()};
+function finish(){if(S.solo){const d=new Date();$("endMsg").textContent="You found the code word and escaped the exam hall!";$("pod").innerHTML=`<div class="cert">🎓 <b>${esc(S.names[0])}</b> escaped!<br>Score: <b>${S.scores[0]}</b> / 3000<br>${d.toLocaleDateString("en-GB")} · ${d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}<br><span style="color:var(--mut)">Show this screen to your teacher.</span></div>`;$("ovEnd").classList.add("on");beep(784,.2);return}const ord=S.names.map((n,i)=>[n,S.scores[i]]).sort((a,b)=>b[1]-a[1]);const med=["🥇","🥈","🥉"];
+ $("pod").innerHTML=ord.map(([n,s],k)=>`<div class="prow">${med[k]||"⭐"} ${esc(n)}<b>${s}</b></div>`).join("");$("ovEnd").classList.add("on");beep(784,.2);setTimeout(()=>beep(1046,.3),200)}
+$("endB").onclick=()=>{$("ovEnd").classList.remove("on");showMap()};
+addEventListener("keydown",e=>{if(!$("room").classList.contains("on")||e.target.tagName==="TEXTAREA")return;if(e.code==="Space"&&$("rev").style.display!=="none"){e.preventDefault();reveal()}if(e.code==="Escape"){clearInterval(aT);showMap()}});
+setup();
+</script>
+</body>
+</html>
