@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Impostor · Party Word Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a sneaky party host — whispery, playful, short lines
+   IDEA: one phone goes round the table; everyone sees the secret word except the impostor
+   PICTURE: dark "secret card" screens that flip to a bright word card; a red impostor card
+   COLOUR and TYPE: night navy ground, cream cards, party yellow + impostor red; Baloo 2 titles, Lexend text
+   LAYOUT: one column, phone first, one big action button at the bottom of each screen */
+:root{color-scheme:dark;--bg:#151a33;--bg2:#1f2647;--card:#fff8ea;--ink:#1b2433;--muted:#aab2d6;--yellow:#ffd23f;--red:#ff5a5f;--green:#3ddc97;--blue:#6c8cff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 20% 0%,#2a3366 0,transparent 55%),var(--bg);color:#fff;font:17px/1.5 Lexend,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
+.bar{display:flex;align-items:center;gap:.6rem;font-size:.9rem;color:var(--muted)}
+.bar a{color:var(--muted);text-decoration:none;border:1.5px solid #3a4475;border-radius:999px;padding:.2rem .7rem}
+.bar .sp{flex:1}
+.screen{flex:1;display:flex;flex-direction:column;gap:14px;padding-top:12px}
+.title{font-size:clamp(2.6rem,12vw,3.6rem);letter-spacing:.5px}
+.title span{color:var(--red)}
+.lead{color:var(--muted);margin:0}
+.box{background:var(--bg2);border:1.5px solid #343e72;border-radius:22px;padding:16px}
+.box h3{font-size:1.25rem;margin-bottom:.4rem}
+.btn{border:0;border-radius:18px;padding:16px 18px;font-weight:700;font-size:1.1rem;background:var(--yellow);color:var(--ink);box-shadow:0 5px 0 #c9a000;min-height:56px;width:100%}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c9a000}
+.btn.ghost{background:transparent;color:#fff;border:2px solid #47528c;box-shadow:none}
+.btn.red{background:var(--red);color:#fff;box-shadow:0 5px 0 #b8383c}
+.btn.green{background:var(--green);box-shadow:0 5px 0 #1f9e6a}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper button{width:52px;height:52px;border-radius:16px;border:2px solid #47528c;background:transparent;color:#fff;font-size:1.6rem;font-weight:700}
+.stepper b{font:800 2.2rem/1 'Baloo 2',sans-serif;min-width:2ch;text-align:center}
+.names{display:grid;gap:8px;margin-top:10px}
+.names input{width:100%;border-radius:14px;border:2px solid #3a4475;background:#11162c;color:#fff;padding:12px 14px;min-height:50px}
+.steps{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:flex-start}
+.steps li>b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--yellow);color:var(--ink);display:grid;place-items:center;font-family:'Baloo 2',sans-serif}
+.pass{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px}
+.who{font-size:clamp(2.4rem,11vw,3.4rem);color:var(--yellow)}
+.secret{width:100%;border-radius:26px;padding:26px 22px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;animation:flip .35s ease both}
+@keyframes flip{from{transform:rotateY(80deg);opacity:0}to{transform:none;opacity:1}}
+.secret.crew{background:var(--card);color:var(--ink)}
+.secret.imp{background:var(--red);color:#fff}
+.secret .lab{font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.85rem;opacity:.75}
+.secret .word{font:800 clamp(2.6rem,13vw,3.8rem)/1 'Baloo 2',sans-serif}
+.secret .mean{font-size:1.05rem}
+.secret .cat{display:inline-block;border-radius:999px;padding:.3rem .9rem;font-weight:700;background:rgba(27,36,51,.08)}
+.secret.imp .cat{background:rgba(255,255,255,.18)}
+.secret .tip{font-size:.95rem;opacity:.85}
+.frames{display:grid;gap:8px}
+.frames p{margin:0;background:#11162c;border-radius:14px;padding:10px 12px;border-left:0}
+.frames b{color:var(--yellow)}
+.clock{font:800 3.2rem/1 'Baloo 2',sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.vote{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vote button{border:2px solid #47528c;background:var(--bg2);color:#fff;border-radius:18px;padding:16px 10px;font-weight:700;min-height:64px}
+.vote button.sel{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+.big{font:800 clamp(2rem,9vw,2.8rem)/1.05 'Baloo 2',sans-serif;text-align:center}
+.center{text-align:center}
+.choices{display:grid;gap:10px}
+.choices button{border:2px solid #47528c;background:var(--bg2);color:#fff;border-radius:16px;padding:14px;font-weight:700;font-size:1.15rem;min-height:56px}
+.choices button.ok{background:var(--green);color:var(--ink);border-color:var(--green)}
+.choices button.no{background:#3a2030;border-color:var(--red)}
+.score{display:grid;gap:6px}
+.score div{display:flex;justify-content:space-between;align-items:center;background:var(--bg2);border-radius:14px;padding:10px 14px}
+.score div.top{background:var(--yellow);color:var(--ink)}
+.score b{font:800 1.5rem/1 'Baloo 2',sans-serif}
+.plus{color:var(--green);font-weight:700;margin-left:.4rem}
+.small{font-size:.88rem;color:var(--muted);margin:0}
+.chip{display:inline-block;border-radius:999px;padding:.25rem .75rem;background:#2a3366;font-size:.85rem;font-weight:700;color:var(--muted)}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 1.8s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.secret{animation:none}.confetti{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bar"><a href="../../">← All activities</a><span class="sp"></span><span id="roundinfo"></span></div>
+  <main class="screen" id="screen" aria-live="polite"></main>
+</div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+<script>
+/* ---------- term words (PREP-C Proficiency Wordlist) ---------- */
+const W=[
+ ['Crime & law','verdict','an official decision made in a court at the end of a trial'],
+ ['Crime & law','victim','a person who has suffered the effects of a crime'],
+ ['Crime & law','suspect','a person who the police think may have committed a crime'],
+ ['Crime & law','clue','information that helps you to find the answer to a problem or mystery'],
+ ['Crime & law','arrest','when the police take someone to a police station because of a crime'],
+ ['Crime & law','guilty','responsible for breaking the law'],
+ ['Feelings & mind','anxiety','a feeling of nervousness or worry about something'],
+ ['Feelings & mind','phobia','a strong unreasonable fear of something'],
+ ['Feelings & mind','envy','the feeling of wanting something that someone else has'],
+ ['Feelings & mind','self-esteem','belief and confidence in your own ability and value'],
+ ['Feelings & mind','procrastination','delaying something that must be done'],
+ ['Feelings & mind','introvert','someone who is shy and quiet and likes being alone'],
+ ['Environment','drought','a long period when there is little or no rain'],
+ ['Environment','flood','a large amount of water covering an area that is usually dry'],
+ ['Environment','wildfire','a fire in a forest or on grass that moves quickly'],
+ ['Environment','species','a group of animals or plants of the same kind'],
+ ['Environment','extinction','when a type of animal or plant stops existing'],
+ ['Environment','carbon footprint','the amount of CO₂ that a person or activity produces'],
+ ['Work & business','start-up','a small business that has just been started'],
+ ['Work & business','profit','money that you gain by doing business, after paying your costs'],
+ ['Work & business','workload','the amount of work that a person has to do'],
+ ['Work & business','contract','an official agreement between people, stating what each will do'],
+ ['Work & business','staff','the people who work for an organization'],
+ ['Work & business','burn out','to become too tired to work because of working too hard'],
+ ['Sports & fans','spectator','a person who is watching an event, especially a sports event'],
+ ['Sports & fans','opponent','the person or team you are playing against'],
+ ['Sports & fans','loyalty','being constant in your support of someone or something'],
+ ['Sports & fans','venue','a place where an organized event happens, e.g. a concert'],
+ ['Sports & fans','chant','to sing or shout a word or phrase again and again'],
+ ['Tech & privacy','surveillance','continuous watching of a place or person, e.g. with cameras'],
+ ['Tech & privacy','privacy','your right to keep your personal life secret'],
+ ['Tech & privacy','leak','to give secret information to newspapers or the public'],
+ ['Tech & privacy','bullying','using power to frighten or hurt weaker people'],
+ ['Tech & privacy','anonymous','done by someone whose name is not known'],
+ ['Learning & languages','bilingual','able to speak two languages equally well'],
+ ['Learning & languages','fluent','able to speak a language very well'],
+ ['Learning & languages','native','connected with the place where you were born'],
+ ['Learning & languages','qualification','a degree or diploma you get when you finish a course'],
+ ['Health','medication','medicine given to people who are ill'],
+ ['Health','diagnosis','finding out exactly what illness someone has'],
+ ['Health','meditation','emptying your mind of thoughts to relax'],
+ ['Health','treatment','drugs, therapy or exercises used to cure an illness'],
+ ['Society','refugee','a person forced to leave their country because of war'],
+ ['Society','stereotype','a fixed idea of what a type of person is like'],
+ ['Society','diversity','including many different types of people'],
+ ['Society','hospitality','kindness and friendliness to guests and strangers'],
+ ['Society','discrimination','treating a group of people unfairly'],
+ ['Society','tribe','a group of people who share the same language and culture']
+];
+const FRAMES=[
+ ['It’s a / an + noun…','It’s a person <b>who</b>… · It’s something <b>which</b>…'],
+ ['Use it in a situation','You <b>might</b> see / feel / need it <b>when</b>…'],
+ ['Make an If-sentence','<b>If</b> you <b>had</b> one, you <b>would</b>…'],
+ ['Give an opposite','It’s the opposite <b>of</b>…']
+];
+const KEY='impostor_party_v1';
+let S={players:4,names:[],scores:[],used:[],round:0,word:null,imp:-1,look:0,starter:0,vote:-1};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.names)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nm=i=>esc(S.names[i]||('Player '+(i+1)));
+const rnd=n=>Math.floor(Math.random()*n);
+let timer=null;
+function view(html){clearInterval(timer);$('screen').innerHTML=html;$('roundinfo').textContent=S.round?('Round '+S.round):'';window.scrollTo(0,0);const f=$('screen').querySelector('[data-focus]');f&&f.focus()}
+function beep(f=880,d=.15){try{const a=beep.ac||(beep.ac=new (window.AudioContext||window.webkitAudioContext)()),o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function confetti(){const c=$('confetti'),cols=['#ffd23f','#ff5a5f','#3ddc97','#6c8cff','#fff'];c.innerHTML='';for(let i=0;i<60;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=cols[i%5];e.style.animationDelay=(Math.random()*.5)+'s';c.appendChild(e)}setTimeout(()=>c.innerHTML='',2600)}
+
+/* ---------- screens ---------- */
+function home(){
+  const n=S.players;
+  view(`<h1 class="title">The <span>Impostor</span> 🤫</h1>
+  <p class="lead">One phone, one secret word, one liar. Everybody sees the word… except the impostor.</p>
+  <div class="box"><h3>How to play</h3><ol class="steps">
+   <li><b>1</b><span>Pass the phone. Each player looks <u>alone</u>.</span></li>
+   <li><b>2</b><span>Everyone gives <b>one clue</b> in English. Don’t say the word!</span></li>
+   <li><b>3</b><span>Vote: who is the impostor?</span></li>
+   <li><b>4</b><span>The impostor can still win points by guessing the word.</span></li></ol></div>
+  <div class="box"><h3>Players at this table</h3>
+   <div class="stepper"><button type="button" id="minus" aria-label="Fewer players">−</button><b id="pn">${n}</b><button type="button" id="plus" aria-label="More players">+</button><span class="small">3 to 7 players</span></div>
+   <div class="names" id="names">${Array.from({length:n},(_,i)=>`<input aria-label="Name of player ${i+1}" maxlength="14" placeholder="Player ${i+1}" value="${esc(S.names[i]||'')}" data-i="${i}">`).join('')}</div>
+  </div>
+  <button class="btn" id="go" type="button">Start round ${S.round+1} ▶</button>
+  ${S.round?'<button class="btn ghost" id="scores" type="button">See scores</button><button class="btn ghost" id="newgame" type="button">New game (reset scores)</button>':''}`);
+  const sync=()=>{document.querySelectorAll('#names input').forEach(x=>S.names[+x.dataset.i]=x.value.trim());};
+  $('minus').onclick=()=>{sync();if(S.players>3){S.players--;save();home()}};
+  $('plus').onclick=()=>{sync();if(S.players<7){S.players++;save();home()}};
+  $('go').onclick=()=>{sync();S.names=S.names.slice(0,S.players);while(S.scores.length<S.players)S.scores.push(0);S.scores=S.scores.slice(0,S.players);newRound()};
+  if($('scores'))$('scores').onclick=()=>{sync();scores()};
+  if($('newgame'))$('newgame').onclick=()=>{sync();S.scores=S.scores.map(()=>0);S.round=0;S.used=[];save();home()};
+}
+function newRound(){
+  let pool=W.map((_,i)=>i).filter(i=>!S.used.includes(i));
+  if(!pool.length){S.used=[];pool=W.map((_,i)=>i)}
+  S.word=pool[rnd(pool.length)];S.used.push(S.word);
+  S.imp=rnd(S.players);S.look=0;S.round++;S.vote=-1;
+  do{S.starter=rnd(S.players)}while(S.starter===S.imp&&S.players>1);
+  save();passTo();
+}
+function passTo(){
+  view(`<div class="pass"><span class="chip">Secret card ${S.look+1} / ${S.players}</span>
+  <p class="lead">Pass the phone to</p><h2 class="who">${nm(S.look)}</h2>
+  <p class="lead">Only ${nm(S.look)} looks! 👀</p></div>
+  <button class="btn" id="see" type="button" data-focus>I’m ${nm(S.look)}: show my card</button>`);
+  $('see').onclick=card;
+}
+function card(){
+  const w=W[S.word],imp=S.look===S.imp;
+  view(imp?`<div class="secret imp"><span class="lab">${nm(S.look)}, you are</span><span class="word">THE IMPOSTOR</span><span class="cat">Topic: ${esc(w[0])}</span><span class="tip">You don’t know the word. Listen to the clues and blend in! 🤫</span></div>
+   <button class="btn" id="hide" type="button" data-focus>Hide and pass the phone</button>`
+   :`<div class="secret crew"><span class="lab">The secret word</span><span class="word">${esc(w[1])}</span><span class="mean">${esc(w[2])}</span><span class="cat">${esc(w[0])}</span><span class="tip">Never say the word. The impostor is listening! 👂</span></div>
+   <button class="btn" id="hide" type="button" data-focus>Hide and pass the phone</button>`);
+  $('hide').onclick=()=>{S.look++;save();S.look<S.players?passTo():clues()};
+}
+function clues(){
+  let t=90;
+  view(`<h2 class="big">🗣️ Clue time</h2>
+  <p class="center lead"><b style="color:#fff">${nm(S.starter)}</b> starts. Go round the table: <b style="color:#fff">one clue each</b>. Two rounds of clues.</p>
+  <div class="frames">${FRAMES.map(f=>`<p><b>${f[0]}</b><br>${f[1]}</p>`).join('')}</div>
+  <div class="clock" id="clock">1:30</div>
+  <div class="row"><button class="btn ghost" id="pause" type="button">⏸ Pause</button><button class="btn" id="tovote" type="button">Vote now 🗳️</button></div>`);
+  let run=true;
+  timer=setInterval(()=>{if(!run)return;t--;const el=$('clock');if(!el)return;el.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');if(t===10)beep(660);if(t<=0){clearInterval(timer);beep(520,.4);el.textContent='Time to vote!'}},1000);
+  $('pause').onclick=()=>{run=!run;$('pause').textContent=run?'⏸ Pause':'▶ Resume'};
+  $('tovote').onclick=vote;
+}
+function vote(){
+  view(`<h2 class="big">🗳️ Who is the impostor?</h2>
+  <p class="center lead">Count to three and point! Then tap the player with the most votes.</p>
+  <div class="vote">${Array.from({length:S.players},(_,i)=>`<button type="button" data-i="${i}">${nm(i)}</button>`).join('')}</div>
+  <button class="btn red" id="reveal" type="button" disabled style="opacity:.5">Reveal the impostor</button>`);
+  document.querySelectorAll('.vote button').forEach(b=>b.onclick=()=>{S.vote=+b.dataset.i;document.querySelectorAll('.vote button').forEach(x=>x.classList.toggle('sel',x===b));$('reveal').disabled=false;$('reveal').style.opacity=1});
+  $('reveal').onclick=reveal;
+}
+function reveal(){
+  const caught=S.vote===S.imp,w=W[S.word];
+  const gain=Array(S.players).fill(0);
+  if(caught){for(let i=0;i<S.players;i++)if(i!==S.imp)gain[i]+=1}else{gain[S.imp]+=3}
+  S._gain=gain;save();
+  if(caught){beep(990);setTimeout(()=>beep(1320),160);confetti()}else beep(330,.4);
+  view(`<div class="pass">
+   <p class="lead">The impostor was…</p><h2 class="who" style="color:var(--red)">${nm(S.imp)}</h2>
+   <h2 class="big">${caught?'Caught! 🎉':'Escaped! 😈'}</h2>
+   <p class="lead">${caught?'Everyone except the impostor gets <b style="color:#fff">+1</b>.':'The impostor gets <b style="color:#fff">+3</b>.'}</p></div>
+  <div class="box center"><p style="margin:0 0 .3rem">Last chance, ${nm(S.imp)}! Guess the secret word for <b>+2</b>.</p><p class="small">Topic: ${esc(w[0])}</p></div>
+  <button class="btn" id="guess" type="button" data-focus>${nm(S.imp)} guesses ▶</button>`);
+  $('guess').onclick=guess;
+}
+function guess(){
+  const w=W[S.word];
+  let same=W.map((x,i)=>i).filter(i=>i!==S.word&&W[i][0]===w[0]);
+  same.sort(()=>Math.random()-.5);
+  const opts=[S.word,...same.slice(0,3)].sort(()=>Math.random()-.5);
+  view(`<h2 class="big">What was the word?</h2><p class="center lead">${nm(S.imp)} chooses one.</p>
+  <div class="choices">${opts.map(i=>`<button type="button" data-i="${i}">${esc(W[i][1])}</button>`).join('')}</div>
+  <div id="after"></div>`);
+  document.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>{
+    if(S._done)return;S._done=true;
+    const ok=+b.dataset.i===S.word;
+    document.querySelectorAll('.choices button').forEach(x=>{if(+x.dataset.i===S.word)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+    if(ok){S._gain[S.imp]+=2;beep(990);confetti()}else beep(330,.3);
+    $('after').innerHTML=`<p class="center" style="margin:.8rem 0">${ok?'Correct! +2 for the impostor 🤫':'Wrong guess. The word was <b>'+esc(w[1])+'</b>.'}</p><button class="btn" id="tally" type="button" data-focus>See scores</button>`;
+    $('tally').onclick=()=>{for(let i=0;i<S.players;i++)S.scores[i]+=S._gain[i];const g=S._gain;S._gain=null;S._done=false;save();scores(g)};
+    $('tally').focus();
+  });
+}
+function scores(g){
+  const order=Array.from({length:S.players},(_,i)=>i).sort((a,b)=>S.scores[b]-S.scores[a]);
+  const best=S.scores[order[0]];
+  view(`<h2 class="big">🏆 Scores</h2>
+  <div class="score">${order.map(i=>`<div class="${S.scores[i]===best&&best>0?'top':''}"><span>${nm(i)}${g&&g[i]?`<span class="plus">+${g[i]}</span>`:''}</span><b>${S.scores[i]}</b></div>`).join('')}</div>
+  <p class="small center">Crew catches the impostor: +1 each · Impostor escapes: +3 · Impostor guesses the word: +2</p>
+  <button class="btn" id="next" type="button" data-focus>Next round ▶</button>
+  <button class="btn ghost" id="back" type="button">Players and settings</button>`);
+  $('next').onclick=newRound;$('back').onclick=home;
+}
+S._done=false;home();
+</script>
+</body>
+</html>
