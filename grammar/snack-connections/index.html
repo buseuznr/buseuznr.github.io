@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snack Connections · Party Review Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful quiz host at a class party — quick, warm, a little dramatic on "One away!"
+   IDEA: 16 word tiles hide 4 secret groups; food teams take turns to name a group of four
+   PICTURE: big cream tiles on a warm board; solved groups slide up as coloured bars; snack team cards on the side
+   COLOUR and TYPE: warm white ground, ink text; group colours yellow, green, blue, purple; Baloo 2 titles, Lexend text
+   LAYOUT: header row; board (left) + team score column (right); controls under the board */
+:root{color-scheme:light;--bg:#fbf6ec;--ink:#1b2433;--muted:#5d6676;--line:#e6dfcf;--tile:#efe6d2;--tilesel:#5a5f73;--y:#f7d154;--g:#8fd17b;--b:#8fb7f0;--p:#c39be8;--accent:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Lexend,system-ui,sans-serif}
+h1,h2,h3{font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #3f6fd8;outline-offset:3px}
+.wrap{max-width:1320px;margin:0 auto;padding:16px 20px 32px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.home{font-weight:700;color:var(--muted);text-decoration:none;border:2px solid var(--line);border-radius:999px;padding:.3rem .9rem;background:#fff}
+.top h1{font-size:clamp(2rem,4vw,3rem)}
+.top h1 span{background:linear-gradient(transparent 60%,#ffd6a5 60%)}
+.sp{flex:1}
+.pill{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:.45rem 1.1rem;font-weight:700;min-height:46px}
+.pill.dark{background:var(--ink);color:#fff}
+.pill:disabled{opacity:.4;cursor:default}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;margin-top:14px}
+@media(max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
+.ptitle{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.ptitle h2{font-size:1.9rem}
+.ptitle .chip{background:#fff;border:2px solid var(--line);border-radius:999px;padding:.15rem .8rem;font-weight:700;color:var(--muted);font-size:.9rem}
+.board{display:grid;gap:10px}
+.solved{border-radius:16px;padding:14px 18px;text-align:center;animation:pop .35s ease both}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+.solved h3{font-size:1.45rem;text-transform:uppercase;letter-spacing:.04em}
+.solved .ws{font-weight:700;font-size:1.15rem;text-transform:uppercase}
+.solved .ex{font-size:.95rem;margin-top:2px;opacity:.85}
+.solved .by{font-size:.85rem;font-weight:700;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{border:0;border-radius:16px;background:var(--tile);min-height:92px;padding:8px;font-weight:700;font-size:clamp(1rem,1.9vw,1.45rem);text-transform:uppercase;color:var(--ink);transition:transform .1s,background .15s;word-break:break-word}
+.tile:hover{transform:translateY(-2px)}
+.tile.sel{background:var(--tilesel);color:#fff}
+.tile.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ctrl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.turn{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px;font-weight:700}
+.turn .now{background:var(--ink);color:#fff;border-radius:999px;padding:.35rem 1rem;font-size:1.1rem}
+.toast{position:fixed;left:50%;top:22px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:14px;padding:.7rem 1.3rem;font-weight:700;font-size:1.2rem;z-index:9;display:none}
+.toast.on{display:block;animation:pop .25s ease}
+.side{display:flex;flex-direction:column;gap:12px}
+.teams{display:grid;gap:10px}
+.team{background:#fff;border:3px solid var(--line);border-radius:18px;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;cursor:pointer;text-align:left;width:100%}
+.team.on{border-color:var(--ink);box-shadow:0 5px 0 rgba(27,36,51,.15)}
+.team .em{font-size:2rem;line-height:1}
+.team .n{font-weight:700}
+.team .pts{font:800 2rem/1 'Baloo 2',sans-serif}
+.team .adj{grid-column:1/-1;display:flex;gap:6px;justify-content:flex-end}
+.team .adj span{border:1.5px solid var(--line);border-radius:10px;width:36px;height:32px;display:grid;place-items:center;font-weight:700;color:var(--muted)}
+.box{background:#fff;border:2px solid var(--line);border-radius:18px;padding:12px 14px}
+.box h3{font-size:1.15rem;margin-bottom:.3rem}
+.legend{display:grid;gap:5px;font-size:.92rem}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend i{width:18px;height:18px;border-radius:5px;display:inline-block}
+.clock{font:800 2.2rem/1 'Baloo 2',sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.small{font-size:.88rem;color:var(--muted);margin:0}
+/* setup + end */
+.setup{max-width:760px;margin:20px auto;display:grid;gap:14px}
+.setup .lead{font-size:1.1rem;color:var(--muted);margin:0}
+.steps{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px}
+.steps li>b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--y);display:grid;place-items:center;font-family:'Baloo 2',sans-serif}
+.tn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tn input{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;min-height:48px;background:#fff}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper button{width:48px;height:48px;border-radius:14px;border:2px solid var(--ink);background:#fff;font-size:1.5rem;font-weight:700}
+.stepper b{font:800 2rem/1 'Baloo 2',sans-serif;min-width:2ch;text-align:center}
+.plist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:640px){.plist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.plist button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px;text-align:left;font-weight:700;min-height:64px}
+.plist button small{display:block;font-weight:400;color:var(--muted)}
+.plist button.done{background:#eef8ea;border-color:#bfe3b4}
+.podium{display:grid;gap:10px}
+.podium div{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 16px;font-size:1.2rem;font-weight:700}
+.podium div:first-child{background:var(--y);border-color:var(--y);font-size:1.5rem}
+.podium b{margin-left:auto;font:800 2rem/1 'Baloo 2',sans-serif}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:11px;height:15px;border-radius:2px;animation:fall 1.9s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(600deg)}}
+@media(prefers-reduced-motion:reduce){.solved,.tile.shake{animation:none}.confetti{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="home" href="../../">← All activities</a><h1>Snack <span>Connections</span> 🍕</h1><span class="sp"></span><button class="pill" id="menu" type="button">Puzzles & teams</button></div>
+  <div id="app"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="confetti" id="confetti" aria-hidden="true"></div>
+<script>
+/* Each puzzle: 4 groups, easiest (yellow) to trickiest (purple). Content from the PREP-C term. */
+const P=[
+ {t:'Starter: Term Words',g:[
+  {c:'y',n:'Crime & law',w:['verdict','suspect','victim','clue'],x:'Words from the crime unit.'},
+  {c:'g',n:'Feelings',w:['anxiety','joy','envy','hatred'],x:'All nouns for emotions.'},
+  {c:'b',n:'Natural disasters',w:['drought','flood','famine','wildfire'],x:'Environment unit: things that hurt people and nature.'},
+  {c:'p',n:'___ out',w:['burn','die','find','speak'],x:'burn out · die out · find out · speak out'}]},
+ {t:'Grammar Mix',g:[
+  {c:'y',n:'Relative pronouns',w:['who','which','whose','where'],x:'who = people · which = things · whose + noun · where = place'},
+  {c:'g',n:'Contrast linkers',w:['however','although','despite','whereas'],x:'despite + noun / -ing · although + clause'},
+  {c:'b',n:'Modals: possible or certain?',w:['might','must','could','can’t'],x:'might / could = possible · must = sure (yes) · can’t = sure (no)'},
+  {c:'p',n:'Past participles (V3)',w:['written','chosen','taken','broken'],x:'write–wrote–written · choose–chose–chosen · take–took–taken · break–broke–broken'}]},
+ {t:'Word Families',g:[
+  {c:'y',n:'Adverbs',w:['efficiently','gradually','considerably','accurately'],x:'adjective + -ly → how something happens'},
+  {c:'g',n:'Adjectives',w:['anxious','competitive','genuine','toxic'],x:'feel anxious · a competitive sport · a genuine smile · toxic waste'},
+  {c:'b',n:'Nouns',w:['loyalty','convenience','shortage','threat'],x:'Noun endings: -ty, -ence, -age'},
+  {c:'p',n:'Verbs',w:['ensure','admit','deceive','track'],x:'ensure that… · admit that… · deceive sb · track sb’s movements'}]},
+ {t:'Preposition Partners',g:[
+  {c:'y',n:'+ ON',w:['rely','depend','insist','impact'],x:'rely on · depend on · insist on · an impact on'},
+  {c:'g',n:'+ WITH',w:['cope','deal','interfere','collaborate'],x:'cope with · deal with · interfere with · collaborate with'},
+  {c:'b',n:'+ FOR',w:['wait','responsible','ask','famous'],x:'wait for · responsible for · ask for trouble · famous for'},
+  {c:'p',n:'+ TO',w:['refer','exposed','accustomed','contribute'],x:'refer sb to · exposed to · accustomed to · contribute to'}]},
+ {t:'Same Meaning?',g:[
+  {c:'y',n:'= change',w:['alter','transform','shift','adapt'],x:'All mean: become or make different.'},
+  {c:'g',n:'= stop existing',w:['vanish','fade','die out','disappear'],x:'Species die out · memories fade · the sun vanishes.'},
+  {c:'b',n:'Saying verbs',w:['claim','deny','admit','imply'],x:'claim = say it’s true · deny = say it’s not true · admit = say yes, I did it · imply = suggest'},
+  {c:'p',n:'+ -ment = noun',w:['encourage','achieve','manage','treat'],x:'encouragement · achievement · management · treatment'}]},
+ {t:'Verb Patterns',g:[
+  {c:'y',n:'+ -ing',w:['enjoy','avoid','finish','keep'],x:'enjoy dancing · avoid eating · finish writing · keep trying'},
+  {c:'g',n:'+ to + verb',w:['decide','refuse','promise','hope'],x:'decide to go · refuse to pay · promise to help · hope to win'},
+  {c:'b',n:'Adjective + OF',w:['afraid','aware','proud','capable'],x:'afraid of · aware of · proud of · capable of'},
+  {c:'p',n:'Irregular past simple',w:['went','became','thought','brought'],x:'go–went · become–became · think–thought · bring–brought'}]}
+];
+const PTS={y:1,g:2,b:3,p:4},COL={y:'var(--y)',g:'var(--g)',b:'var(--b)',p:'var(--p)'},CNAME={y:'Yellow',g:'Green',b:'Blue',p:'Purple'};
+const FOODS=['🍕 Pizza','🍩 Donut','🌮 Taco','🧁 Cupcake','🍉 Melon','🍪 Cookie'];
+const KEY='snackConnections_v1';
+let S={by:{},teams:4,names:FOODS.slice(),scores:[0,0,0,0,0,0],turn:0,cur:-1,done:[],solved:[],order:[],sel:[],mistakes:0};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.names)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const em=i=>(S.names[i]||'').match(/^\p{Extended_Pictographic}/u)?.[0]||'⭐';
+const tname=i=>(S.names[i]||'').replace(/^\p{Extended_Pictographic}\s*/u,'')||('Team '+(i+1));
+let clockT=null,clockLeft=0;
+function beep(f=880,d=.15){try{const a=beep.ac||(beep.ac=new (window.AudioContext||window.webkitAudioContext)()),o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('on');void t.offsetWidth;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)}
+function confetti(){const c=$('confetti'),cols=['#f7d154','#8fd17b','#8fb7f0','#c39be8','#ff6b6b'];c.innerHTML='';for(let i=0;i<70;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=cols[i%5];e.style.animationDelay=(Math.random()*.5)+'s';c.appendChild(e)}setTimeout(()=>c.innerHTML='',2600)}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- setup ---------- */
+function setup(){
+  stopClock();
+  $('app').innerHTML=`<div class="setup">
+  <p class="lead">16 words. 4 secret groups. Find them before the other teams do! Words and grammar from the whole term.</p>
+  <div class="box"><h3>How to play</h3><ol class="steps">
+   <li><b>1</b><span>All teams get <b>1 minute</b> to study the board and write possible groups on paper.</span></li>
+   <li><b>2</b><span>Teams take turns. On your turn, say <b>4 words</b> that go together and say <b>why</b>.</span></li>
+   <li><b>3</b><span>Right group: points! 🟨 1 · 🟩 2 · 🟦 3 · 🟪 4. Wrong group: the next team plays.</span></li>
+   <li><b>4</b><span>Nobody is out. Every team plays until the last group is found.</span></li></ol></div>
+  <div class="box"><h3>Teams</h3>
+   <div class="stepper"><button type="button" id="tm" aria-label="Fewer teams">−</button><b>${S.teams}</b><button type="button" id="tp" aria-label="More teams">+</button><span class="small">2 to 6 teams</span></div>
+   <div class="tn" style="margin-top:10px">${Array.from({length:S.teams},(_,i)=>`<input aria-label="Team ${i+1} name" value="${esc(S.names[i])}" data-i="${i}" maxlength="18">`).join('')}</div>
+   <p class="small" style="margin-top:8px">Scores: ${Array.from({length:S.teams},(_,i)=>esc(S.names[i])+' '+S.scores[i]).join(' · ')} <button class="pill" id="zero" type="button" style="min-height:34px;padding:.1rem .7rem;margin-left:6px">Reset scores</button></p>
+  </div>
+  <div class="box"><h3>Choose a puzzle</h3><div class="plist">${P.map((p,i)=>`<button type="button" data-p="${i}" class="${S.done.includes(i)?'done':''}">${i+1}. ${esc(p.t)}<small>${S.done.includes(i)?'✓ played':'4 groups · 16 words'}</small></button>`).join('')}</div></div>
+  </div>`;
+  const sync=()=>document.querySelectorAll('.tn input').forEach(x=>S.names[+x.dataset.i]=x.value.trim()||FOODS[+x.dataset.i]);
+  $('tm').onclick=()=>{sync();if(S.teams>2){S.teams--;save();setup()}};
+  $('tp').onclick=()=>{sync();if(S.teams<6){S.teams++;save();setup()}};
+  $('zero').onclick=()=>{sync();S.scores=S.scores.map(()=>0);S.done=[];save();setup()};
+  document.querySelectorAll('.plist button').forEach(b=>b.onclick=()=>{sync();start(+b.dataset.p)});
+}
+function start(i){
+  S.cur=i;S.by={};S.solved=[];S.sel=[];S.mistakes=0;
+  S.order=shuffle(P[i].g.flatMap(g=>g.w));
+  save();play();startClock(60);
+}
+/* ---------- play ---------- */
+function play(){
+  const p=P[S.cur];
+  const left=S.order.filter(w=>!S.solved.some(gi=>p.g[gi].w.includes(w)));
+  const solvedHtml=S.solved.map(gi=>{const g=p.g[gi];return `<div class="solved" style="background:${COL[g.c]}"><h3>${esc(g.n)}</h3><div class="ws">${g.w.map(esc).join(' · ')}</div><div class="ex">${esc(g.x)}</div>${S.by[gi]!=null?`<div class="by">${S.by[gi]<0?'Revealed':esc(S.names[S.by[gi]])+' +'+PTS[g.c]}</div>`:''}</div>`}).join('');
+  const finished=S.solved.length===4;
+  $('app').innerHTML=`<div class="main">
+   <div>
+    <div class="ptitle"><h2>${S.cur+1}. ${esc(p.t)}</h2><span class="chip">${S.solved.length} / 4 groups found</span><span class="chip">Wrong guesses: ${S.mistakes}</span></div>
+    <div class="board">${solvedHtml}
+     ${finished?'':`<div class="grid" id="grid">${left.map(w=>`<button class="tile${S.sel.includes(w)?' sel':''}" type="button" data-w="${esc(w)}" aria-pressed="${S.sel.includes(w)}">${esc(w)}</button>`).join('')}</div>`}
+    </div>
+    ${finished?`<div class="ctrl"><button class="pill dark" id="next" type="button">${nextPuzzle()!=null?'Next puzzle ▶':'Final scores 🏆'}</button><button class="pill" id="pick" type="button">Choose another puzzle</button></div>`
+    :`<div class="turn">Turn: <span class="now">${esc(S.names[S.turn])}</span><span class="small">Tap a team on the right to change</span></div>
+     <div class="ctrl"><button class="pill" id="shuf" type="button">🔀 Shuffle</button><button class="pill" id="clear" type="button">Deselect all</button><button class="pill dark" id="sub" type="button" ${S.sel.length===4?'':'disabled'}>Submit</button><button class="pill" id="pass" type="button">Pass turn</button><button class="pill" id="rev" type="button">Reveal a group</button></div>`}
+   </div>
+   <aside class="side">
+    <div class="box"><h3>⏱️ Think time</h3><div class="clock" id="clock">${fmt(clockLeft)}</div><div class="ctrl" style="margin-top:6px"><button class="pill" id="c60" type="button">1:00</button><button class="pill" id="c30" type="button">0:30</button></div></div>
+    <div class="teams">${Array.from({length:S.teams},(_,i)=>`<button class="team${i===S.turn&&!finished?' on':''}" type="button" data-t="${i}" aria-label="${esc(S.names[i])}, ${S.scores[i]} points${i===S.turn?', playing now':''}"><span class="em">${em(i)}</span><span class="n">${esc(tname(i))}</span><span class="pts">${S.scores[i]}</span><span class="adj"><span data-a="-1" aria-hidden="true">−1</span><span data-a="1" aria-hidden="true">+1</span></span></button>`).join('')}</div>
+    <div class="box legend"><span><i style="background:var(--y)"></i>Yellow · easiest · 1 point</span><span><i style="background:var(--g)"></i>Green · 2 points</span><span><i style="background:var(--b)"></i>Blue · 3 points</span><span><i style="background:var(--p)"></i>Purple · trickiest · 4 points</span></div>
+   </aside></div>`;
+  if(!finished){
+    $('grid').onclick=e=>{const b=e.target.closest('.tile');if(!b)return;const w=b.dataset.w;const k=S.sel.indexOf(w);if(k>=0)S.sel.splice(k,1);else if(S.sel.length<4)S.sel.push(w);save();play()};
+    $('shuf').onclick=()=>{shuffle(S.order);save();play()};
+    $('clear').onclick=()=>{S.sel=[];save();play()};
+    $('sub').onclick=submit;
+    $('pass').onclick=()=>{nextTurn();S.sel=[];save();play()};
+    $('rev').onclick=()=>{const gi=p.g.findIndex((g,i)=>!S.solved.includes(i));S.by[gi]=-1;S.solved.push(gi);S.sel=[];if(S.solved.length===4&&!S.done.includes(S.cur))S.done.push(S.cur);save();play()};
+  }else{
+    $('next').onclick=()=>{const n=nextPuzzle();n!=null?start(n):final()};
+    $('pick').onclick=setup;
+  }
+  document.querySelectorAll('.team').forEach(b=>b.onclick=e=>{const i=+b.dataset.t,a=e.target.closest('[data-a]');if(a){S.scores[i]=Math.max(0,S.scores[i]+ +a.dataset.a)}else S.turn=i;save();play()});
+  $('c60').onclick=()=>startClock(60);$('c30').onclick=()=>startClock(30);
+}
+function nextPuzzle(){for(let k=1;k<=P.length;k++){const n=(S.cur+k)%P.length;if(!S.done.includes(n)&&n!==S.cur)return n}return null}
+function nextTurn(){S.turn=(S.turn+1)%S.teams}
+function submit(){
+  const p=P[S.cur];
+  const gi=p.g.findIndex((g,i)=>!S.solved.includes(i)&&g.w.every(w=>S.sel.includes(w)));
+  if(gi>=0){
+    const g=p.g[gi];S.by[gi]=S.turn;S.scores[S.turn]+=PTS[g.c];S.solved.push(gi);S.sel=[];
+    beep(990);setTimeout(()=>beep(1320),150);confetti();
+    toast(`${S.names[S.turn]} +${PTS[g.c]}! ${CNAME[g.c]} group 🎉`);
+    if(S.solved.length===4){S.done.push(S.cur)}
+    nextTurn();save();play();return;
+  }
+  const near=p.g.some((g,i)=>!S.solved.includes(i)&&g.w.filter(w=>S.sel.includes(w)).length===3);
+  S.mistakes++;beep(300,.3);
+  toast(near?'One away! 🤏 Next team':'Not a group. Next team ▶');
+  document.querySelectorAll('.tile.sel').forEach(t=>t.classList.add('shake'));
+  setTimeout(()=>{S.sel=[];nextTurn();save();play()},650);
+}
+function final(){
+  stopClock();
+  const order=Array.from({length:S.teams},(_,i)=>i).sort((a,b)=>S.scores[b]-S.scores[a]);
+  confetti();beep(990);setTimeout(()=>beep(1320),160);setTimeout(()=>beep(1560),320);
+  $('app').innerHTML=`<div class="setup"><h2 style="font-size:2.6rem;text-align:center">🏆 Party Champions</h2>
+  <div class="podium">${order.map((i,k)=>`<div><span>${k===0?'🥇':k===1?'🥈':k===2?'🥉':'⭐'}</span><span>${esc(S.names[i])}</span><b>${S.scores[i]}</b></div>`).join('')}</div>
+  <div class="ctrl"><button class="pill dark" id="again" type="button">Back to puzzles</button></div></div>`;
+  $('again').onclick=setup;
+}
+/* ---------- clock ---------- */
+const fmt=s=>Math.floor(s/60)+':'+String(Math.max(0,s)%60).padStart(2,'0');
+function startClock(s){stopClock();clockLeft=s;const el=$('clock');if(el)el.textContent=fmt(s);clockT=setInterval(()=>{clockLeft--;const el=$('clock');if(el)el.textContent=fmt(clockLeft);if(clockLeft===5)beep(660);if(clockLeft<=0){stopClock();beep(520,.4)}},1000)}
+function stopClock(){clearInterval(clockT);clockT=null}
+$('menu').onclick=setup;
+S.cur>=0&&S.order.length&&S.solved.length<4?play():setup();
+</script>
+</body>
+</html>
