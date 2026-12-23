@@ -149,7 +149,7 @@ const FRAMES=[
  ['Give an opposite','It’s the opposite <b>of</b>…']
 ];
 const KEY='impostor_party_v1';
-let S={players:4,names:[],scores:[],used:[],round:0,word:null,imp:-1,look:0,starter:0,vote:-1};
+let S={players:4,nImp:1,names:[],scores:[],used:[],round:0,word:null,imps:[],look:0,starter:0,votes:[],gi:0};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.names)S=Object.assign(S,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -162,24 +162,29 @@ function beep(f=880,d=.15){try{const a=beep.ac||(beep.ac=new (window.AudioContex
 function confetti(){const c=$('confetti'),cols=['#ffd23f','#ff5a5f','#3ddc97','#6c8cff','#fff'];c.innerHTML='';for(let i=0;i<60;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=cols[i%5];e.style.animationDelay=(Math.random()*.5)+'s';c.appendChild(e)}setTimeout(()=>c.innerHTML='',2600)}
 
 /* ---------- screens ---------- */
+const maxImp=n=>n>=15?3:n>=8?2:1;
 function home(){
-  const n=S.players;
+  const n=S.players;S.nImp=Math.min(S.nImp||1,maxImp(n));
   view(`<h1 class="title">The <span>Impostor</span> 🤫</h1>
-  <p class="lead">One phone, one secret word, one liar. Everybody sees the word… except the impostor.</p>
+  <p class="lead">One phone, one secret word, and a liar (or two) at the table. Everybody sees the word… except the impostor.</p>
   <div class="box"><h3>How to play</h3><ol class="steps">
-   <li><b>1</b><span>Pass the phone. Each player looks <u>alone</u>.</span></li>
+   <li><b>1</b><span>Pass the phone. Each player looks <u>alone</u>, then taps “Hide”.</span></li>
    <li><b>2</b><span>Everyone gives <b>one clue</b> in English. Don’t say the word!</span></li>
    <li><b>3</b><span>Vote: who is the impostor?</span></li>
    <li><b>4</b><span>The impostor can still win points by guessing the word.</span></li></ol></div>
-  <div class="box"><h3>Players at this table</h3>
-   <div class="stepper"><button type="button" id="minus" aria-label="Fewer players">−</button><b id="pn">${n}</b><button type="button" id="plus" aria-label="More players">+</button><span class="small">3 to 7 players</span></div>
+  <div class="box"><h3>Players</h3>
+   <div class="stepper"><button type="button" id="minus" aria-label="Fewer players">−</button><b id="pn">${n}</b><button type="button" id="plus" aria-label="More players">+</button><span class="small">3 to 20 players</span></div>
+   <h3 style="margin-top:12px">Impostors</h3>
+   <div class="stepper"><button type="button" id="iminus" aria-label="Fewer impostors">−</button><b>${S.nImp}</b><button type="button" id="iplus" aria-label="More impostors">+</button><span class="small">${n<8?'1 impostor for up to 7 players':n<15?'Up to 2 impostors for 8–14 players':'Up to 3 impostors for 15–20 players'}</span></div>
    <div class="names" id="names">${Array.from({length:n},(_,i)=>`<input aria-label="Name of player ${i+1}" maxlength="14" placeholder="Player ${i+1}" value="${esc(S.names[i]||'')}" data-i="${i}">`).join('')}</div>
   </div>
   <button class="btn" id="go" type="button">Start round ${S.round+1} ▶</button>
   ${S.round?'<button class="btn ghost" id="scores" type="button">See scores</button><button class="btn ghost" id="newgame" type="button">New game (reset scores)</button>':''}`);
   const sync=()=>{document.querySelectorAll('#names input').forEach(x=>S.names[+x.dataset.i]=x.value.trim());};
   $('minus').onclick=()=>{sync();if(S.players>3){S.players--;save();home()}};
-  $('plus').onclick=()=>{sync();if(S.players<7){S.players++;save();home()}};
+  $('plus').onclick=()=>{sync();if(S.players<20){S.players++;if(S.players===8||S.players===15)S.nImp=maxImp(S.players);save();home()}};
+  $('iminus').onclick=()=>{sync();if(S.nImp>1){S.nImp--;save();home()}};
+  $('iplus').onclick=()=>{sync();if(S.nImp<maxImp(S.players)){S.nImp++;save();home()}};
   $('go').onclick=()=>{sync();S.names=S.names.slice(0,S.players);while(S.scores.length<S.players)S.scores.push(0);S.scores=S.scores.slice(0,S.players);newRound()};
   if($('scores'))$('scores').onclick=()=>{sync();scores()};
   if($('newgame'))$('newgame').onclick=()=>{sync();S.scores=S.scores.map(()=>0);S.round=0;S.used=[];save();home()};
@@ -188,8 +193,10 @@ function newRound(){
   let pool=W.map((_,i)=>i).filter(i=>!S.used.includes(i));
   if(!pool.length){S.used=[];pool=W.map((_,i)=>i)}
   S.word=pool[rnd(pool.length)];S.used.push(S.word);
-  S.imp=rnd(S.players);S.look=0;S.round++;S.vote=-1;
-  do{S.starter=rnd(S.players)}while(S.starter===S.imp&&S.players>1);
+  const all=Array.from({length:S.players},(_,i)=>i).sort(()=>Math.random()-.5);
+  S.imps=all.slice(0,Math.min(S.nImp||1,maxImp(S.players)));
+  S.look=0;S.round++;S.votes=[];S.gi=0;S._gain=null;S._done=false;
+  const crew=all.slice(S.imps.length);S.starter=crew[rnd(crew.length)];
   save();passTo();
 }
 function passTo(){
@@ -200,19 +207,20 @@ function passTo(){
   $('see').onclick=card;
 }
 function card(){
-  const w=W[S.word],imp=S.look===S.imp;
-  view(imp?`<div class="secret imp"><span class="lab">${nm(S.look)}, you are</span><span class="word">THE IMPOSTOR</span><span class="cat">Topic: ${esc(w[0])}</span><span class="tip">You don’t know the word. Listen to the clues and blend in! 🤫</span></div>
+  const w=W[S.word],imp=S.imps.includes(S.look),many=S.imps.length>1;
+  view(imp?`<div class="secret imp"><span class="lab">${nm(S.look)}, you are</span><span class="word">${many?'AN IMPOSTOR':'THE IMPOSTOR'}</span><span class="cat">Topic: ${esc(w[0])}</span><span class="tip">You don’t know the word.${many?' There are '+S.imps.length+' impostors, but you don’t know who the others are.':''} Listen to the clues and blend in! 🤫</span></div>
    <button class="btn" id="hide" type="button" data-focus>Hide and pass the phone</button>`
-   :`<div class="secret crew"><span class="lab">The secret word</span><span class="word">${esc(w[1])}</span><span class="mean">${esc(w[2])}</span><span class="cat">${esc(w[0])}</span><span class="tip">Never say the word. The impostor is listening! 👂</span></div>
+   :`<div class="secret crew"><span class="lab">The secret word</span><span class="word">${esc(w[1])}</span><span class="mean">${esc(w[2])}</span><span class="cat">${esc(w[0])}</span><span class="tip">Never say the word. ${many?'The impostors are':'The impostor is'} listening! 👂</span></div>
    <button class="btn" id="hide" type="button" data-focus>Hide and pass the phone</button>`);
   $('hide').onclick=()=>{S.look++;save();S.look<S.players?passTo():clues()};
 }
 function clues(){
-  let t=90;
+  let t=Math.max(90,Math.min(300,S.players*15));
+  const big=S.players>8;
   view(`<h2 class="big">🗣️ Clue time</h2>
-  <p class="center lead"><b style="color:#fff">${nm(S.starter)}</b> starts. Go round the table: <b style="color:#fff">one clue each</b>. Two rounds of clues.</p>
+  <p class="center lead"><b style="color:#fff">${nm(S.starter)}</b> starts. Go round: <b style="color:#fff">one clue each</b>${big?'':'. Two rounds of clues'}.</p>
   <div class="frames">${FRAMES.map(f=>`<p><b>${f[0]}</b><br>${f[1]}</p>`).join('')}</div>
-  <div class="clock" id="clock">1:30</div>
+  <div class="clock" id="clock">${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</div>
   <div class="row"><button class="btn ghost" id="pause" type="button">⏸ Pause</button><button class="btn" id="tovote" type="button">Vote now 🗳️</button></div>`);
   let run=true;
   timer=setInterval(()=>{if(!run)return;t--;const el=$('clock');if(!el)return;el.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');if(t===10)beep(660);if(t<=0){clearInterval(timer);beep(520,.4);el.textContent='Time to vote!'}},1000);
@@ -220,42 +228,54 @@ function clues(){
   $('tovote').onclick=vote;
 }
 function vote(){
-  view(`<h2 class="big">🗳️ Who is the impostor?</h2>
-  <p class="center lead">Count to three and point! Then tap the player with the most votes.</p>
-  <div class="vote">${Array.from({length:S.players},(_,i)=>`<button type="button" data-i="${i}">${nm(i)}</button>`).join('')}</div>
-  <button class="btn red" id="reveal" type="button" disabled style="opacity:.5">Reveal the impostor</button>`);
-  document.querySelectorAll('.vote button').forEach(b=>b.onclick=()=>{S.vote=+b.dataset.i;document.querySelectorAll('.vote button').forEach(x=>x.classList.toggle('sel',x===b));$('reveal').disabled=false;$('reveal').style.opacity=1});
+  const k=S.imps.length;
+  view(`<h2 class="big">🗳️ ${k>1?'Who are the '+k+' impostors?':'Who is the impostor?'}</h2>
+  <p class="center lead">Count to three and point! Then tap the ${k>1?k+' players':'player'} with the most votes.</p>
+  <div class="vote">${Array.from({length:S.players},(_,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${nm(i)}</button>`).join('')}</div>
+  <button class="btn red" id="reveal" type="button" disabled style="opacity:.5">Reveal</button>`);
+  S.votes=[];
+  document.querySelectorAll('.vote button').forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i,p=S.votes.indexOf(i);
+    if(p>=0)S.votes.splice(p,1);else{if(S.votes.length>=k)S.votes.shift();S.votes.push(i)}
+    document.querySelectorAll('.vote button').forEach(x=>{const on=S.votes.includes(+x.dataset.i);x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});
+    const ok=S.votes.length===k;$('reveal').disabled=!ok;$('reveal').style.opacity=ok?1:.5});
   $('reveal').onclick=reveal;
 }
 function reveal(){
-  const caught=S.vote===S.imp,w=W[S.word];
-  const gain=Array(S.players).fill(0);
-  if(caught){for(let i=0;i<S.players;i++)if(i!==S.imp)gain[i]+=1}else{gain[S.imp]+=3}
-  S._gain=gain;save();
-  if(caught){beep(990);setTimeout(()=>beep(1320),160);confetti()}else beep(330,.4);
+  const w=W[S.word],gain=Array(S.players).fill(0);
+  const caught=S.imps.filter(i=>S.votes.includes(i)),escaped=S.imps.filter(i=>!S.votes.includes(i));
+  caught.forEach(()=>{for(let i=0;i<S.players;i++)if(!S.imps.includes(i))gain[i]+=1});
+  escaped.forEach(i=>gain[i]+=3);
+  S._gain=gain;S.gi=0;save();
+  const all=caught.length===S.imps.length;
+  if(caught.length){beep(990);setTimeout(()=>beep(1320),160);confetti()}else beep(330,.4);
+  const many=S.imps.length>1;
   view(`<div class="pass">
-   <p class="lead">The impostor was…</p><h2 class="who" style="color:var(--red)">${nm(S.imp)}</h2>
-   <h2 class="big">${caught?'Caught! 🎉':'Escaped! 😈'}</h2>
-   <p class="lead">${caught?'Everyone except the impostor gets <b style="color:#fff">+1</b>.':'The impostor gets <b style="color:#fff">+3</b>.'}</p></div>
-  <div class="box center"><p style="margin:0 0 .3rem">Last chance, ${nm(S.imp)}! Guess the secret word for <b>+2</b>.</p><p class="small">Topic: ${esc(w[0])}</p></div>
-  <button class="btn" id="guess" type="button" data-focus>${nm(S.imp)} guesses ▶</button>`);
+   <p class="lead">${many?'The impostors were…':'The impostor was…'}</p>
+   ${S.imps.map(i=>`<h2 class="who" style="color:var(--red)">${nm(i)} <span style="font-size:.55em">${S.votes.includes(i)?'· caught 🎉':'· escaped 😈'}</span></h2>`).join('')}
+   <h2 class="big">${all?'Caught! 🎉':caught.length?caught.length+' of '+S.imps.length+' caught!':'Escaped! 😈'}</h2>
+   <p class="lead">${caught.length?'The crew gets <b style="color:#fff">+'+caught.length+'</b> each.':''} ${escaped.length?'Each escaped impostor gets <b style="color:#fff">+3</b>.':''}</p></div>
+  <div class="box center"><p style="margin:0 0 .3rem">Last chance! Each impostor guesses the secret word for <b>+2</b>.</p><p class="small">Topic: ${esc(w[0])}</p></div>
+  <button class="btn" id="guess" type="button" data-focus>${nm(S.imps[0])} guesses ▶</button>`);
   $('guess').onclick=guess;
 }
 function guess(){
-  const w=W[S.word];
+  const w=W[S.word],who=S.imps[S.gi];
   let same=W.map((x,i)=>i).filter(i=>i!==S.word&&W[i][0]===w[0]);
   same.sort(()=>Math.random()-.5);
   const opts=[S.word,...same.slice(0,3)].sort(()=>Math.random()-.5);
-  view(`<h2 class="big">What was the word?</h2><p class="center lead">${nm(S.imp)} chooses one.</p>
+  S._done=false;
+  view(`<h2 class="big">What was the word?</h2><p class="center lead">${nm(who)} chooses one${S.imps.length>1?' (others: don’t help!)':''}.</p>
   <div class="choices">${opts.map(i=>`<button type="button" data-i="${i}">${esc(W[i][1])}</button>`).join('')}</div>
   <div id="after"></div>`);
   document.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>{
     if(S._done)return;S._done=true;
-    const ok=+b.dataset.i===S.word;
-    document.querySelectorAll('.choices button').forEach(x=>{if(+x.dataset.i===S.word)x.classList.add('ok');else if(x===b)x.classList.add('no')});
-    if(ok){S._gain[S.imp]+=2;beep(990);confetti()}else beep(330,.3);
-    $('after').innerHTML=`<p class="center" style="margin:.8rem 0">${ok?'Correct! +2 for the impostor 🤫':'Wrong guess. The word was <b>'+esc(w[1])+'</b>.'}</p><button class="btn" id="tally" type="button" data-focus>See scores</button>`;
-    $('tally').onclick=()=>{for(let i=0;i<S.players;i++)S.scores[i]+=S._gain[i];const g=S._gain;S._gain=null;S._done=false;save();scores(g)};
+    const ok=+b.dataset.i===S.word,last=S.gi>=S.imps.length-1;
+    if(last)document.querySelectorAll('.choices button').forEach(x=>{if(+x.dataset.i===S.word)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+    else b.classList.add(ok?'ok':'no');
+    if(ok){S._gain[who]+=2;beep(990);confetti()}else beep(330,.3);
+    $('after').innerHTML=`<p class="center" style="margin:.8rem 0">${ok?'Correct! +2 for '+nm(who)+' 🤫':last?'Wrong guess. The word was <b>'+esc(w[1])+'</b>.':'Wrong guess!'}</p><button class="btn" id="tally" type="button" data-focus>${last?'See scores':nm(S.imps[S.gi+1])+' guesses ▶'}</button>`;
+    $('tally').onclick=()=>{if(!last){S.gi++;save();guess();return}for(let i=0;i<S.players;i++)S.scores[i]+=S._gain[i];const g=S._gain;S._gain=null;S._done=false;save();scores(g)};
     $('tally').focus();
   });
 }
@@ -264,11 +284,12 @@ function scores(g){
   const best=S.scores[order[0]];
   view(`<h2 class="big">🏆 Scores</h2>
   <div class="score">${order.map(i=>`<div class="${S.scores[i]===best&&best>0?'top':''}"><span>${nm(i)}${g&&g[i]?`<span class="plus">+${g[i]}</span>`:''}</span><b>${S.scores[i]}</b></div>`).join('')}</div>
-  <p class="small center">Crew catches the impostor: +1 each · Impostor escapes: +3 · Impostor guesses the word: +2</p>
+  <p class="small center">Each impostor caught: crew +1 each · Impostor escapes: +3 · Impostor guesses the word: +2</p>
   <button class="btn" id="next" type="button" data-focus>Next round ▶</button>
   <button class="btn ghost" id="back" type="button">Players and settings</button>`);
   $('next').onclick=newRound;$('back').onclick=home;
 }
+if(!Array.isArray(S.imps))S.imps=[];
 S._done=false;home();
 </script>
 </body>
