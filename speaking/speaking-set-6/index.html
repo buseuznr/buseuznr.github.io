@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaking Set VI · Pick a Number</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm exam-practice host — clear, encouraging, no pressure on the numbers screen
+   IDEA: a board of 98 numbered doors; behind each one is a speaking question
+   PICTURE: big colourful number tiles grouped by theme; one tile opens a full-screen card with a ring timer
+   COLOUR and TYPE: warm white, ink text, Speaking blue accent; theme colours on tiles; Baloo 2 titles, Lexend text
+   LAYOUT: board view (header, legend, 6×6 grid) and question view (number, theme, question, ring timer, controls) */
+:root{color-scheme:light;--bg:#fbfaf6;--ink:#1b2433;--muted:#5d6676;--line:#e7e4da;--blue:#3f6fd8;--think:#f2b705;--speak:#1f9d6b;--end:#e5484d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Lexend,system-ui,sans-serif}
+h1,h2,h3{font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.wrap{max-width:1320px;margin:0 auto;padding:1.2rem 18px 2.5rem}
+.top{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.home{font-weight:700;color:var(--muted);text-decoration:none;border:2px solid var(--line);border-radius:999px;padding:.3rem .9rem;background:#fff}
+.spacer{flex:1}
+.pill{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:.45rem 1.1rem;font-weight:700;min-height:44px}
+.pill.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.hero{margin:1.1rem 0 .4rem;display:flex;align-items:end;gap:1rem;flex-wrap:wrap}
+.hero h1{font-size:clamp(2.3rem,6vw,3.8rem)}
+.hero h1 span{background:linear-gradient(transparent 62%,#bcd0ff 62%)}
+.hero p{margin:.2rem 0 0;color:var(--muted);max-width:44rem}
+.rules{display:flex;gap:.6rem;flex-wrap:wrap;margin:.6rem 0 1rem}
+.rules span{background:#fff;border:2px solid var(--line);border-radius:14px;padding:.35rem .8rem;font-weight:600;font-size:.95rem}
+.rules b{color:var(--blue)}
+.legend{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.legend span{border-radius:12px;padding:.25rem .7rem;font-size:.88rem;font-weight:700;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:.5rem}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(10,minmax(0,1fr))}}
+@media(max-width:700px){.grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
+@media(max-width:420px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.tile{aspect-ratio:1/1;border:0;border-radius:16px;background:var(--c);color:var(--ink);font:800 clamp(1.2rem,2.4vw,2rem)/1 'Baloo 2',sans-serif;box-shadow:0 6px 0 rgba(27,36,51,.18);transition:transform .12s ease,box-shadow .12s ease;position:relative}
+.tile:hover{transform:translateY(-3px);box-shadow:0 9px 0 rgba(27,36,51,.18)}
+.tile:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(27,36,51,.18)}
+.tile.used{background:#e9e6dd;color:#a29d90;box-shadow:none}
+.tile.used::after{content:"✓";position:absolute;right:10px;top:6px;font-size:1.1rem;color:#8a857a}
+.foot{margin-top:1.2rem;color:var(--muted);font-size:.92rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
+/* question view */
+#stage{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:5;overflow-y:auto}
+#stage.on{display:flex}
+.sbar{display:flex;align-items:center;gap:.7rem;padding:1rem 22px;flex-wrap:wrap}
+.qnum{width:74px;height:74px;border-radius:20px;background:var(--c);display:grid;place-items:center;font:800 2.6rem/1 'Baloo 2',sans-serif;box-shadow:0 5px 0 rgba(27,36,51,.18)}
+.theme{font-weight:700;color:var(--muted)}
+.sbody{flex:1;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:2rem;align-items:center;padding:0 48px 24px;max-width:1500px;width:100%;margin:0 auto}
+@media(max-width:860px){.sbody{grid-template-columns:minmax(0,1fr);padding:0 20px 20px;gap:1rem}}
+.qcard{background:#fff;border:3px solid var(--line);border-radius:28px;padding:2rem 2.2rem;box-shadow:0 8px 0 rgba(27,36,51,.06)}
+.qcard .lab{font-weight:700;color:var(--blue);letter-spacing:.04em;text-transform:uppercase;font-size:.9rem}
+.qcard p{margin:.5rem 0 0;font-size:clamp(1.3rem,2.3vw,2.1rem);line-height:1.35;font-weight:600;white-space:pre-line}
+.qcard.hide p{filter:blur(14px);user-select:none}
+.peek{margin-top:1rem}
+.frame{margin-top:1.2rem;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+@media(max-width:600px){.frame{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.frame div{background:#eef3ff;border-radius:14px;padding:.55rem .7rem}
+.frame b{display:block;color:var(--blue);font-family:'Baloo 2',sans-serif;font-size:1.15rem}
+.frame span{font-size:.86rem;color:var(--muted)}
+.timer{display:flex;flex-direction:column;align-items:center;gap:.8rem}
+.ring{position:relative;width:min(340px,70vw);aspect-ratio:1/1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .bg{fill:none;stroke:#ebe7dc;stroke-width:16}
+.ring .fg{fill:none;stroke:var(--tc,var(--think));stroke-width:16;stroke-linecap:round;transition:stroke .3s}
+.ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .phase{font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--tc,var(--think));font-size:1.05rem}
+.ring .time{font:800 clamp(3.4rem,9vw,5.6rem)/1 'Baloo 2',sans-serif;font-variant-numeric:tabular-nums}
+.ring .hint{color:var(--muted);font-size:.95rem}
+.steps{display:flex;gap:.5rem}
+.steps span{border-radius:999px;padding:.25rem .8rem;font-weight:700;font-size:.9rem;background:#eee9de;color:#8a857a}
+.steps span.on{background:var(--tc);color:#fff}
+.ctrl{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}
+.timer.done .ring .time{color:var(--end)}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="board">
+  <div class="top">
+    <a class="home" href="../../">← All activities</a>
+    <span class="spacer"></span>
+    <button class="pill" id="reset" type="button">Reset board</button>
+    <button class="pill blue" id="random" type="button">🎲 Random number</button>
+  </div>
+  <div class="hero">
+    <div>
+      <h1>Speaking Set VI · <span>Pick a number</span></h1>
+      <p>98 hidden questions from the PREP-C Mock Prof Speaking Set VI. Choose a number, think for 20 seconds, then speak for 1.5 minutes.</p>
+    </div>
+  </div>
+  <div class="rules">
+    <span><b>1</b> Choose a number</span>
+    <span><b>2</b> 20 seconds to think</span>
+    <span><b>3</b> 1.5 minutes to speak</span>
+    <span><b>4</b> Partner asks: “Why?” or “Can you give an example?”</span>
+  </div>
+  <div class="legend" id="legend"></div>
+  <div class="grid" id="grid"></div>
+  <div class="foot"><span>Used numbers turn grey and stay grey on this computer until you press Reset board.</span><span>Keys in a question: Space = pause · S = start speaking · Esc = back</span></div>
+</div>
+
+<div id="stage" role="dialog" aria-modal="true" aria-labelledby="qtext">
+  <div class="sbar">
+    <div class="qnum" id="qnum">1</div>
+    <div><div class="theme" id="qtheme"></div><h2 style="font-size:1.6rem">Speaking Set VI</h2></div>
+    <span class="spacer" style="flex:1"></span>
+    <button class="pill" id="full" type="button">⛶ Full screen</button>
+    <button class="pill" id="back" type="button">← Back to numbers</button>
+  </div>
+  <div class="sbody">
+    <div>
+      <div class="qcard" id="qcard">
+        <div class="lab">Your question</div>
+        <p id="qtext"></p>
+      </div>
+      <div class="frame">
+        <div><b>Answer</b><span>I strongly believe that…</span></div>
+        <div><b>Reason</b><span>The main reason is that…</span></div>
+        <div><b>Example</b><span>For instance, …</span></div>
+        <div><b>Wrap-up</b><span>So, all in all, …</span></div>
+      </div>
+    </div>
+    <div class="timer" id="timer">
+      <div class="steps"><span id="st1">1 · Think 0:20</span><span id="st2">2 · Speak 1:30</span></div>
+      <div class="ring">
+        <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="88"/><circle class="fg" id="arc" cx="100" cy="100" r="88"/></svg>
+        <div class="mid"><div class="phase" id="phase">Think</div><div class="time" id="time" aria-live="polite">0:20</div><div class="hint" id="hint">Plan your answer</div></div>
+      </div>
+      <div class="ctrl">
+        <button class="pill" id="pause" type="button">⏸ Pause</button>
+        <button class="pill blue" id="skip" type="button">▶ Start speaking now</button>
+        <button class="pill" id="again" type="button">↺ Restart</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const THEMES=[
+ {name:"Education & learning",c:'#b9f5c8',n:[1,2,3,24,25,29,67,97,98]},
+ {name:"Media, books & art",c:'#8fd3f5',n:[4,5,6,7,38,39,43,88]},
+ {name:"Money & work",c:'#ffd166',n:[8,9,10,13,14,15,92,93]},
+ {name:"Technology & science",c:'#7ed6df',n:[11,12,21,33,82,89,90]},
+ {name:"Society, ethics & law",c:'#f4a261',n:[19,20,22,23,34,35,77,78,80,81,86,87,94,95,96]},
+ {name:"Personality & self",c:'#e0c3ff',n:[16,17,18,30,40,48,50,53,54,55,60,70,74,75,76]},
+ {name:"Life & memories",c:'#ffb4a2',n:[26,27,28,31,42,45,46,47,49,51,52,56,57,58,59,61,62,63,64,65,79,83,84,85]},
+ {name:"Mind & feelings",c:'#c7d2fe',n:[32,66,68,69,71,72,73]},
+ {name:"Imagine\u2026",c:'#ff9db7',n:[36,37,41,44,91]}
+];
+const Q=["What would be an ideal education system for children in primary school? Describe in detail.\nIs the education system of your country close to being ideal? Why / Why not?", "Talk about your first day at school. (Primary/middle/high etc.) Was it exciting or frightening?", "Do you think classrooms in Turkey (or in your home country) are efficient and comfortable enough to meet the needs of both students and teachers?\nWhy / Why not?", "What is the most memorable TV commercial you have ever seen?\nIf you do not have one, then what should a memorable TV commercial be?", "What are your opinions about cinema adverts?\nDo they bore you or do you enjoy seeing some adverts about food and other films?", "Talk about your favourite book or the last book that you read.\nDo you recommend it?\nWhy / why not?", "Talk about your favourite film or the last film that you watched.\nDo you recommend it?\nWhy / why not?", "Is it better to keep your money under your bed or to keep it in a bank account?\nWhy / why not?", "Are you good at saving and sticking to budgets?", "Are you worried about your financial security in your old age?\nDo you have any plans for a financially safe future?", "Do you think technological advances are always good?\nTalk about the possible risks and benefits…", "What social changes have cell phones made?\nAre these changes mainly positive or negative?", "What position do you see yourself in the future?\nHow will you achieve it?", "What do you think of teamwork and team spirit?\nDo you consider yourself a team player?\nOr do you feel more like a leader?", "Why do we have to make money?\nCan't we survive without making money?", "Who would you compare yourself to? What are your common features?", "How is your attitude when you are wrong?\nDo you accept it, or do you prefer to give excuses?\nWhich do you think is better?", "How would you describe your personality?\nWhich personality traits would you like to change?\nWhich traits are you most proud of?", "If you had the chance, would you change your nationality?\nIf so, which nation would you choose? Why / Why not?", "The world would be a better place if everybody spoke the same language.\nDo you agree or not?", "What are the possible risks of developing artificial intelligence technology?\nDo you think the risks outweigh the benefits?", "Is conscious reduction of the world's population ethical?\nOr is it necessary for the continuity of the world?", "Would you contribute to space work even though you know that the rich will go instead of you?", "Why are you studying English at the moment?\nWould you rather study another language? Why?", "Are you the kind of person who spends a long time studying for exams or do you study just before the exams?\nWhich do you think is more efficient?", "Tell me about what you did last weekend.", "How would you have spent last weekend if the circumstances had been different?", "Where do you think you will be, and what will you be doing in 20 years?", "There shouldn't be any private schools for the sake of equality in education. Do you agree?", "Which mistake that you made made you more mature and helped you to grow as a person?", "When you look at the past years, what changed the most in your life?\n(Consider your plans, your personality, your lifestyle, priorities etc.)", "What is obsession?\nDo you or your family/friends have an obsession?\nHow can it affect daily life?", "What is the most impressive advancement in technology for you?\nHow does it make life easier?", "What are your opinions about sexual discrimination in workplaces?\nDoes it hold true for both women and men?\nWhat can people do to resolve the issue of sexual discrimination?", "Can someone who is guilty according to the law be right according to you?\nAre there any laws you consider unnecessary or unjust?", "If your childhood had been a fragrance, what would it be?\nCould you describe the properties of this fragrance with your memories?", "Let's assume that a time machine has been invented and you are able to go to any time zone in the past 5 years.\nWhich time zone would you travel?\nWhat would you like to tell yourself if you visit her/him?", "Describe the most captivating painting or artwork you've ever seen.\nWhy do you think you like it?\nAre there any famous pieces of art that you don't like?\nWhat makes them undesirable for you?", "Do you remember the first novel you have ever read?\nIf so, what was it?\nWhat was the latest novel that you've read?\nDid you like it? Why / why not?", "What color would you like to choose to describe yourself? Why?", "If you could have a fictional superhero for a best friend, who would it be? Why?", "What is the best meal you've ever had, and what's the best meal you've ever cooked for yourself?\nCan you give a recipe?", "If you were to perform a duet with a famous musician, who would it be and why?\nWhich song would you choose to perform? Why?", "Which superpower do you wish you had? Why?", "What does a perfect day with the family look like? Can you remember such a day?\nDescribe.", "What lessons from your childhood have most impacted your worldview? Explain how.", "What small joys bring light to your day? Can you give examples?", "Which characteristics do you think you inherited from your parents? Are you pleased with them?", "Are there any projects you are working on right now that bring you joy?\nIf not, what would you like to do if you had the chance?", "What skills are you focused on cultivating right now?\nDo you think you are successful in achieving them?", "What's one act of kindness you experienced/performed today?", "If you had a day to yourself, what would it look like, where would you go, and what would you do?", "What's one thing your loved ones would be surprised to learn about you?", "Do you recharge by being around other people or by spending time alone?", "What is the compliment you receive most often?\nDo you feel the same way about yourself?", "When have you been the happiest/saddest? Why?", "What is the most memorable lesson you learned from your parents/friends?\nIn what ways has it helped you so far?", "What is the most difficult thing you've ever done? How did you do it?", "What is something you've always wanted to do, yet are scared to?", "What three things do you want to be remembered for?", "What is the funniest gift you have ever given or received?", "Who do you count on the most for help? Why?", "What's one thing you've won and how did you win it?", "What three things are you most grateful for?", "Have you ever won an award?\nWhat can be the most meaningful award for a person?", "How far can excuses like trauma and psychological issues go?\nWhen do you put the responsibility on the person?", "What courses in high schools do you think are required for a good education?", "Do we let fear drive our choices?\nHave you ever experienced fear?\nHow did it affect your choices and your life?", "Do you need sadness to understand and appreciate happiness?", "What does it mean to “be yourself”?\nDo you think you are yourself these days?\nHow could you be more yourself?", "Do you believe in fate? Why / why not?", "Could you break free of the past?\nDo you think the past follows each person in every step he/she takes?", "What is depression and why does it exist?\nHave you ever suffered from depression?\nHow did you recover?", "Is there any difference between thinking, feeling, or talking from the heart or from the mind?", "Is motivation important?\nHow do you motivate yourself?", "Is willpower a skill that can be learned and improved, or do you think individuals have natural limits?", "What if you could be President for 1 week, what would you like to change?", "Should there be any limit to freedom of expression?\nIf so, what should be limited?", "Have you ever let down your best friend or have any of your friends disappointed you?\nHow did you feel?", "What does feminism mean to you?\nDo you think they're extremists or they have a righteous cause?", "Which is worse for you, smoking or drinking alcohol?", "Tell us about the best invention of recent times.", "Do you normally spend your free time with friends or alone?\nWhich do you think makes you feel better?", "Where are you planning on going on holiday next summer?", "Are there any places you are afraid to visit because of the high crime rate?\nIf so, where?", "How can we solve the coronavirus problem?\nWhich countries do you think are good at fighting the epidemic?\nWhich countries have failed so far?", "Do you agree that we are living in the final season of the world? Why / why not?", "The TikTokers earn lots of money from their posts.\nDo you think they deserve it?\nWhy / why not?", "Is there a planet other than Earth that we can live on?\nIf so, do you think humans will be able to find it sooner or later?\nWould you like to live there?", "What kinds of creatures do you think have not been discovered yet?\nIs life underwater bigger than we thought?", "If you controlled time, would you go to the future or to the past? Why?", "Which professions will be needed more in the future?\nWhich ones will be out of date?", "Will robots take over the humans' jobs in the future?\nWhich jobs are under such threat?\nWhich ones are impossible to be taken over by robots?", "If you had to exterminate a continent, which one would it be?\nWhy?", "If you could make a person immortal who would it be?\nWhy?", "If you could change an event from history, what would it be?\nWhy?\nIn what way would you change it?", "Every language learner should live abroad to become fluent.\nDo you agree?", "Should people go straight to university after high school or is it better to have a year off?"];
+const THINK=20, SPEAK=90, KEY='speakingSet6_used';
+const themeOf=n=>THEMES.find(t=>t.n.includes(n));
+let used=new Set();
+try{used=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify([...used]))}catch(e){}};
+const $=id=>document.getElementById(id);
+
+function drawBoard(){
+  $('legend').innerHTML=THEMES.map(t=>`<span style="background:${t.c}">${t.name}</span>`).join('');
+  $('grid').innerHTML=Array.from({length:Q.length},(_,i)=>{const n=i+1,t=themeOf(n);
+    return `<button class="tile${used.has(n)?' used':''}" style="--c:${t.c}" data-n="${n}" type="button" aria-label="Question ${n}, ${t.name}${used.has(n)?', used':''}">${n}</button>`}).join('');
+}
+drawBoard();
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.tile');if(b)open(+b.dataset.n)});
+$('random').onclick=()=>{const left=[...Array(Q.length)].map((_,i)=>i+1).filter(n=>!used.has(n));if(!left.length){alertBox();return}open(left[Math.floor(Math.random()*left.length)])};
+function alertBox(){$('random').textContent='All '+Q.length+' done! Reset the board';setTimeout(()=>$('random').textContent='🎲 Random number',2500)}
+$('reset').onclick=()=>{used.clear();save();drawBoard()};
+
+/* sound */
+let ac=null;
+function beep(f=880,d=.18,times=1){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();for(let k=0;k<times;k++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*(d+.08);o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}}catch(e){}}
+
+/* timer */
+const C=2*Math.PI*88;$('arc').style.strokeDasharray=C;
+let phase='think',left=THINK,total=THINK,running=false,last=0,raf=0,cur=0;
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function paint(){
+  const col=phase==='think'?'var(--think)':phase==='speak'?'var(--speak)':'var(--end)';
+  $('timer').style.setProperty('--tc',col);
+  $('time').textContent=fmt(left);
+  $('arc').style.strokeDashoffset=C*(1-(phase==='done'?0:left/total));
+  $('phase').textContent=phase==='think'?'Think':phase==='speak'?'Speak':'Time’s up';
+  $('hint').textContent=phase==='think'?'Plan: answer, reason, example':phase==='speak'?'Keep going: give an example!':'Partner: ask one follow-up';
+  $('st1').classList.toggle('on',phase==='think');$('st2').classList.toggle('on',phase==='speak');
+  $('timer').classList.toggle('done',phase==='done');
+  $('skip').style.display=phase==='think'?'':'none';
+  $('pause').style.display=phase==='done'?'none':'';
+  $('pause').textContent=running?'⏸ Pause':'▶ Resume';
+}
+function tick(t){
+  if(!running)return;
+  const dt=(t-last)/1000;last=t;left-=dt;
+  if(phase==='speak'&&Math.ceil(left)===10&&!tick.warned){tick.warned=true;beep(660,.12)}
+  if(left<=0){
+    if(phase==='think'){startSpeak();return}
+    phase='done';left=0;running=false;beep(520,.35,3);paint();return;
+  }
+  paint();raf=requestAnimationFrame(tick);
+}
+function run(){cancelAnimationFrame(raf);running=true;last=performance.now();raf=requestAnimationFrame(tick);paint()}
+function startThink(){phase='think';left=total=THINK;tick.warned=false;run()}
+function startSpeak(){phase='speak';left=total=SPEAK;tick.warned=false;beep(990,.2,2);run()}
+
+function open(n){
+  cur=n;const t=themeOf(n);
+  $('qnum').textContent=n;$('qnum').style.setProperty('--c',t.c);$('qtheme').textContent=t.name;
+  $('qtext').textContent=Q[n-1];
+  $('stage').classList.add('on');
+  used.add(n);save();drawBoard();
+  beep(880,.12);startThink();
+  $('back').focus();
+}
+function close(){running=false;cancelAnimationFrame(raf);$('stage').classList.remove('on');const b=document.querySelector(`.tile[data-n="${cur}"]`);b&&b.focus()}
+$('back').onclick=close;
+$('pause').onclick=()=>{if(phase==='done')return;if(running){running=false;cancelAnimationFrame(raf);paint()}else run()};
+$('skip').onclick=startSpeak;
+$('again').onclick=startThink;
+$('full').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+document.addEventListener('keydown',e=>{
+  if(!$('stage').classList.contains('on'))return;
+  if(e.key==='Escape'){close()}
+  else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();$('pause').click()}
+  else if(e.key==='s'||e.key==='S'){if(phase==='think')startSpeak()}
+});
+</script>
+</body>
+</html>
